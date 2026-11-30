@@ -16,7 +16,7 @@ const firebaseConfig = {
 };
 
 let auth, db, currentUser = null;
-let progress = { completed: [], writing: {}, scores: {} };
+let progress = { completed: [], writing: {}, scores: {}, currentLevel: "B1" };
 let selectedLevel = "B1", selectedUnit = 0, activeLesson = null;
 let activityAnswers = {};
 
@@ -32,10 +32,38 @@ function getCourseStats(level) {
   return { total, done, percent: total ? Math.round(done / total * 100) : 0 };
 }
 
+function renderDashboard() {
+  const level = progress.currentLevel === "B2" ? "B2" : "B1";
+  const data = courseData[level];
+  const stats = getCourseStats(level);
+  const allUnits = data.units;
+  const next = allUnits.flatMap((unit, unitIndex) => unit.lessons.map((lesson, lessonIndex) => ({unit, unitIndex, lesson, lessonIndex})))
+    .find(item => !progress.completed.includes(item.lesson.id));
+  const finishedUnits = allUnits.filter(unit => unit.lessons.every(lesson => progress.completed.includes(lesson.id))).length;
+  $("home-current-level").textContent = level;
+  $("home-level-progress").textContent = stats.percent + "%";
+  $("home-level-progress-bar").style.width = stats.percent + "%";
+  $("home-lessons-done").textContent = stats.done;
+  $("home-lessons-total").textContent = "de " + stats.total + " lecciones";
+  $("home-units-done").textContent = finishedUnits + "/12";
+  $("home-next-title").textContent = next ? next.lesson.title : "¡Has completado este nivel!";
+  $("home-next-description").textContent = next ? next.unit.title.replace(/^Unit\\s*\\d+\\s*:\\s*/i,"") + " · " + (next.lesson.skill || "Practice") + " · " + (next.lesson.duration || 10) + " min" : "Puedes repasar tus lecciones o explorar el otro nivel.";
+  $("home-next-number").textContent = next ? String(next.unitIndex + 1).padStart(2,"0") : "✓";
+  document.querySelectorAll(".home-level").forEach(button => button.classList.toggle("active", button.dataset.level === level));
+  ["B1","B2"].forEach(l => {
+    const s = getCourseStats(l);
+    const el = $("home-" + l.toLowerCase() + "-progress");
+    if (el) el.style.width = s.percent + "%";
+  });
+  $("continue-learning").dataset.level = level;
+  $("continue-learning").dataset.unit = next ? next.unitIndex : 0;
+  $("continue-learning").dataset.lesson = next ? next.lessonIndex : 0;
+}
 function updateProgress() {
   const stats = getCourseStats();
   if ($("progress-count")) $("progress-count").textContent = stats.done;
   if ($("progress-summary")) $("progress-summary").textContent = `${stats.done} de ${stats.total} lecciones completadas · ${stats.percent}% del recorrido.`;
+  if ($("academy-view")) renderDashboard();
 }
 
 function showLoginDialog(message = "") {
@@ -56,7 +84,7 @@ async function loadProgress() {
     const snap = await getDoc(doc(db, "users", user.uid, "private", "progress"));
     if (!currentUser || currentUser.uid !== user.uid) return;
     const data = snap.exists() ? snap.data() : {};
-    progress = { ...data, completed: Array.isArray(data.completed) ? data.completed : [], writing: data.writing || {}, scores: data.scores || {} };
+    progress = { ...data, completed: Array.isArray(data.completed) ? data.completed : [], writing: data.writing || {}, scores: data.scores || {}, currentLevel: data.currentLevel === "B2" ? "B2" : "B1" };
     updateProgress();
     if (!$("course-view").classList.contains("hidden")) { renderUnits(); renderLessons(); }
   } catch (e) { console.error(e); alert("No se pudo cargar tu progreso de Firebase. Comprueba las reglas de Firestore."); }
@@ -70,6 +98,7 @@ async function persistProgress() {
       completed: progress.completed,
       writing: progress.writing,
       scores: progress.scores || {},
+      currentLevel: progress.currentLevel || "B1",
       updatedAt: serverTimestamp()
     }, { merge: true });
     return currentUser?.uid === user.uid;
@@ -85,7 +114,7 @@ async function completeLesson(id) {
 
 function openLevel(level) {
   if (!requireLogin()) return;
-  selectedLevel = level; selectedUnit = 0; activeLesson = null;
+  selectedLevel = level; progress.currentLevel = level; selectedUnit = 0; activeLesson = null;
   const data = courseData[level], stats = getCourseStats(level);
   $("course-title").textContent = `${level} · ${data.subtitle}`;
   $("course-description").textContent = data.description;
@@ -287,7 +316,18 @@ function renderLesson(lesson) {
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-$("start-button").addEventListener("click",()=>{if(requireLogin())showView("academy-view");});
+$("start-button").addEventListener("click",()=>{if(requireLogin()){renderDashboard();showView("academy-view");}});
+$("continue-learning").addEventListener("click",()=>{
+  if(!requireLogin())return;
+  const level=$("continue-learning").dataset.level||"B1";
+  const unit=Number($("continue-learning").dataset.unit||0);
+  const lesson=Number($("continue-learning").dataset.lesson||0);
+  selectedLevel=level;progress.currentLevel=level;selectedUnit=unit;
+  const item=courseData[level].units[unit].lessons[lesson];
+  openLevel(level);
+  if(item) renderLesson(item);
+});
+$("open-full-route").addEventListener("click",()=>openLevel(progress.currentLevel||"B1"));
 $("back-home").addEventListener("click",()=>showView("welcome-view"));
 $("back-levels").addEventListener("click",()=>{if(requireLogin())showView("academy-view");});
 document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>openLevel(b.dataset.level)));
@@ -299,6 +339,6 @@ $("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!auth){
 try{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
   $("auth-message").textContent="Comprobando tu sesión...";$("auth-dialog").showModal();
-  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog").open)$("auth-dialog").close();await loadProgress();}else{progress={completed:[],writing:{},scores:{}};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
+  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog").open)$("auth-dialog").close();await loadProgress();}else{progress={completed:[],writing:{},scores:{},currentLevel:"B1"};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
 }catch(e){console.error(e);showLoginDialog("No se pudo conectar con Firebase. Comprueba la configuración.");}
 updateProgress();
