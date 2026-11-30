@@ -1,200 +1,128 @@
-
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14243b">
-  <title>English Academy B1/B2</title>
+  <meta name="theme-color" content="#f7f8f2">
+  <meta name="description" content="Englishlingo: aprende inglés B1 y B2 paso a paso, practica las cuatro destrezas y sigue tu evolución.">
+  <title>Englishlingo · Aprende inglés a tu ritmo</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
+<body class="lingo-app">
   <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-mark">EA</span>
-      <span>
-        <strong>ENGLISH ACADEMY</strong>
-        <small>B1 · B2</small>
-      </span>
+    <a class="brand" href="#" aria-label="Englishlingo, inicio">
+      <span class="brand-mark">e</span>
+      <span class="brand-name"><strong>englishlingo</strong><small>YOUR ENGLISH JOURNEY</small></span>
     </a>
-    <button id="auth-button" class="button outline">Acceder</button>
+    <div class="topbar-actions">
+      <span class="topbar-level">B1 <span>·</span> B2</span>
+      <button id="auth-button" class="button outline">Acceder</button>
+    </div>
   </header>
 
   <main>
-    <section id="welcome-view" class="hero">
-      <div>
-        <p class="eyebrow">TU CAMINO HACIA EL INGLÉS</p>
-        <h1>Aprende inglés.<br><span>Avanza a tu ritmo.</span></h1>
-        <p class="lead">
-          Un itinerario organizado para preparar los niveles B1 y B2,
-          practicar las cuatro destrezas y comprobar tu progreso.
-        </p>
-        <button id="start-button" class="button primary">
-          Explorar los cursos →
-        </button>
+    <section id="welcome-view" class="hero welcome-hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> TU PRÓXIMO PASO EMPIEZA AQUÍ</p>
+        <h1>Tu inglés.<br><span>Tu ritmo. Tu camino.</span></h1>
+        <p class="lead">Un plan claro para avanzar de B1 a B2. Aprende con lecciones prácticas, entrena las cuatro destrezas y descubre cuánto has mejorado.</p>
+        <button id="start-button" class="button primary hero-cta">Empezar a aprender <span aria-hidden="true">→</span></button>
+        <div class="hero-trust"><span>✓</span> Tu progreso se guarda en tu cuenta</div>
       </div>
-      <div class="hero-art">
-        <div class="book">
-          <small>ENGLISH</small>
-          <strong>Make<br>progress.</strong>
-          <span>B1 / B2</span>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="journey-card">
+          <div class="journey-card-top"><span class="journey-mini-mark">e</span><span>LEARNING PATH</span><span class="journey-spark">✦</span></div>
+          <div class="journey-title">Small steps.<br><strong>Big progress.</strong></div>
+          <div class="journey-path">
+            <span class="path-node done">✓</span><span class="path-line"></span><span class="path-node current">1</span><span class="path-line"></span><span class="path-node">2</span>
+          </div>
+          <div class="journey-card-bottom"><span>BUILD YOUR CONFIDENCE</span><span>✦</span></div>
         </div>
+        <span class="floating-note note-top">HELLO! <span>👋</span></span>
+        <span class="floating-note note-bottom"><span>✦</span> EVERY DAY COUNTS</span>
       </div>
     </section>
 
-    <section id="academy-view" class="academy hidden">
-      <div class="section-heading">
+    <section id="academy-view" class="academy dashboard hidden">
+      <div class="dashboard-heading">
         <div>
-          <p class="eyebrow">TU ACADEMIA</p>
-          <h2>Elige tu nivel</h2>
-          <p>Selecciona el nivel que quieres estudiar.</p>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> TU ESPACIO DE APRENDIZAJE</p>
+          <h2>¿Qué te apetece<br class="mobile-break"> practicar hoy?</h2>
+          <p>Elige tu siguiente paso y sigue construyendo confianza en inglés.</p>
         </div>
-        <button id="back-home" class="button outline">Inicio</button>
+        <button id="back-home" class="button outline home-button">Inicio</button>
       </div>
 
-      <!-- TARJETAS DE LOS NIVELES -->
-      <div class="level-grid">
-        <article class="level-card b1">
-          <span>INTERMEDIATE</span>
-          <h3>B1</h3>
-          <h4>Independent user</h4>
-          <p>
-            Gana confianza en situaciones cotidianas, viajes,
-            trabajo y experiencias personales.
-          </p>
-          <button class="button light" data-level="B1">
-            Entrar en B1 →
-          </button>
-        </article>
-
-        <article class="level-card b2">
-          <span>UPPER INTERMEDIATE</span>
-          <h3>B2</h3>
-          <h4>Confident user</h4>
-          <p>
-            Desarrolla argumentos, comprende textos complejos
-            y comunícate con más naturalidad.
-          </p>
-          <button class="button light" data-level="B2">
-            Entrar en B2 →
-          </button>
-        </article>
-      </div>
-
-      <!-- SPEAKING & AI PRACTICE -->
-      <section class="speaking-entry">
-        <div class="speaking-entry-main">
-          <p class="eyebrow">PRACTICA Y GANA CONFIANZA</p>
-          <h3>Tu profesor de conversación con IA</h3>
-          <p>Practica con un profesor de inteligencia artificial que escucha o lee tus respuestas, mantiene el hilo de la conversación, te hace preguntas relacionadas y te ayuda a corregir errores. Incluye voz y texto.</p>
-          <a class="button primary" href="./dispositivo.html?topic=free">🎙️ Abrir profesor de inglés gratis →</a>
-          <p class="speaking-note">Elige si vas a practicar desde un ordenador o desde un móvil. En ordenador se utiliza el profesor IA local; en móvil, la práctica se abre mediante ChatGPT.</p>
-        </div>
-        <div class="speaking-topics">
-          <h4>Elige un tema para empezar</h4>
-          <a class="speaking-topic" href="./dispositivo.html?topic=travel">✈️ Viajes<span>→</span></a>
-          <a class="speaking-topic" href="./dispositivo.html?topic=work">💼 Entrevistas de trabajo<span>→</span></a>
-          <a class="speaking-topic" href="./dispositivo.html?topic=daily">🗣️ Vida cotidiana<span>→</span></a>
-          <a class="speaking-topic" href="./dispositivo.html?topic=free">💬 Conversación libre<span>→</span></a>
+      <section class="level-section">
+        <div class="section-title-row"><div><span class="section-kicker">01 / LEARNING PATH</span><h3>Elige tu nivel</h3></div><span class="section-side-note">24 unidades · B1 + B2</span></div>
+        <div class="level-grid">
+          <article class="level-card b1">
+            <div class="level-card-top"><span class="level-label">INTERMEDIATE</span><span class="level-icon">↗</span></div>
+            <div class="level-card-main"><h3>B1</h3><div><h4>Gana autonomía</h4><p>Habla con confianza sobre tu día a día, viajes, experiencias y trabajo.</p></div></div>
+            <div class="level-card-bottom"><span>12 UNIDADES</span><button class="button level-action" data-level="B1">Continuar con B1 <span>→</span></button></div>
+          </article>
+          <article class="level-card b2">
+            <div class="level-card-top"><span class="level-label">UPPER INTERMEDIATE</span><span class="level-icon">✦</span></div>
+            <div class="level-card-main"><h3>B2</h3><div><h4>Exprésate mejor</h4><p>Comprende ideas complejas, argumenta y comunícate con naturalidad.</p></div></div>
+            <div class="level-card-bottom"><span>12 UNIDADES</span><button class="button level-action" data-level="B2">Explorar B2 <span>→</span></button></div>
+          </article>
         </div>
       </section>
 
-      <!-- ACCESO A LOS EXÁMENES -->
-      <div class="exam-entry">
-        <div><p class="eyebrow">ANALIZA TU APRENDIZAJE</p><h3>Mi evolución</h3><p>Consulta el progreso del curso, tus resultados por destreza y qué conviene repasar.</p></div>
-        <a href="./progreso.html" class="button primary">Ver mi evolución →</a>
-      </div>
+      <section class="dashboard-tools">
+        <div class="section-title-row"><div><span class="section-kicker">02 / PRACTICE & GROW</span><h3>Entrena tus habilidades</h3></div></div>
+        <div class="tool-grid">
+          <article class="tool-card speaking-tool">
+            <div class="tool-icon">✳</div><div class="tool-content"><span class="tool-label">SPEAKING · LISTENING</span><h3>Habla con tu profesor IA</h3><p>Practica conversaciones, elige un tema y gana soltura hablando inglés.</p><a class="button tool-link" href="./dispositivo.html?topic=free">Empezar a hablar <span>→</span></a></div>
+            <div class="tool-decoration" aria-hidden="true">“</div>
+          </article>
+          <article class="tool-card exam-tool">
+            <div class="tool-icon">◎</div><div class="tool-content"><span class="tool-label">EXAM PRACTICE</span><h3>Prepara tus exámenes</h3><p>Practica las cuatro destrezas con pruebas de B1 y B2.</p><a class="button tool-link" href="./examen.html">Hacer un examen <span>→</span></a></div>
+            <div class="tool-decoration exam-decoration" aria-hidden="true">✓</div>
+          </article>
+          <article class="tool-card progress-tool">
+            <div class="tool-icon">↗</div><div class="tool-content"><span class="tool-label">YOUR PROGRESS</span><h3>Tu evolución</h3><p>Revisa tus resultados, detecta fortalezas y descubre qué repasar.</p><a class="button tool-link" href="./progreso.html">Ver mi evolución <span>→</span></a></div>
+            <div class="tool-decoration progress-decoration" aria-hidden="true">✦</div>
+          </article>
+        </div>
+      </section>
 
-      <div class="exam-entry">
-        <div>
-          <p class="eyebrow">PON A PRUEBA LO APRENDIDO</p>
-          <h3>Exámenes de práctica B1 y B2</h3>
-          <p>
-            Practica con ejercicios de las cuatro destrezas
-            y comprueba tus resultados.
-          </p>
-        </div>
-        <a href="./examen.html" class="button primary">
-          Ir a los exámenes →
-        </a>
-      </div>
-
-      <!-- PROGRESO DEL ALUMNO -->
-      <div class="progress-panel">
-        <div>
-          <h3>Tu progreso</h3>
-          <p id="progress-summary">
-            Completa una lección para empezar.
-          </p>
-        </div>
-        <div class="progress-number">
-          <strong id="progress-count">0</strong>
-          <span>lecciones completadas</span>
-        </div>
-      </div>
+      <section class="progress-panel dashboard-progress">
+        <div class="progress-copy"><span class="section-kicker">03 / KEEP GOING</span><h3>Cada lección cuenta</h3><p id="progress-summary">Completa una lección para empezar a ver tu progreso.</p></div>
+        <div class="progress-number"><strong id="progress-count">0</strong><span>lecciones completadas</span></div>
+      </section>
+      <div class="dashboard-quote"><span>“</span><p>A little progress each day adds up to big results.</p><small>YOUR ENGLISH JOURNEY</small></div>
     </section>
 
-    <section id="course-view" class="course hidden">
-      <button id="back-levels" class="text-button">
-        ← Todos los niveles
-      </button>
-      <p class="eyebrow" id="course-eyebrow">ENGLISH ACADEMY</p>
-      <h2 id="course-title">B1</h2>
-      <p id="course-description"></p>
-
+    <section id="course-view" class="course course-screen hidden">
+      <button id="back-levels" class="text-button course-back">← Volver a mis niveles</button>
+      <div class="course-heading">
+        <div><p class="eyebrow" id="course-eyebrow">ENGLISHLINGO · LEARNING PATH</p><h2 id="course-title">B1</h2><p id="course-description"></p></div>
+        <span class="course-level-stamp">YOUR<br>JOURNEY</span>
+      </div>
       <div class="course-layout">
-        <aside class="unit-sidebar">
-          <h3>Contenido del nivel</h3>
-          <div id="unit-list"></div>
-        </aside>
-
-        <div class="lesson-area">
-          <div id="lesson-list"></div>
-          <article id="lesson-detail" class="lesson-detail hidden"></article>
-        </div>
+        <aside class="unit-sidebar"><h3>Tu recorrido</h3><p class="sidebar-hint">Elige una unidad para ver sus lecciones.</p><div id="unit-list"></div></aside>
+        <div class="lesson-area"><div id="lesson-list"></div><article id="lesson-detail" class="lesson-detail hidden"></article></div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <span>ENGLISH ACADEMY B1/B2</span>
-    <span>Learn with purpose. Progress with confidence.</span>
-  </footer>
+  <footer class="app-footer"><span>ENGLISHLINGO <i>·</i> B1 / B2</span><span>Learn with purpose. Progress with confidence.</span></footer>
 
-  <!-- VENTANA DE ACCESO -->
   <dialog id="auth-dialog">
-    <button id="close-auth" class="close-button">×</button>
+    <button id="close-auth" class="close-button" aria-label="Cerrar">×</button>
+    <div class="dialog-brand"><span class="brand-mark">e</span><strong>englishlingo</strong></div>
     <h2 id="auth-title">Accede a tu academia</h2>
-    <p>Inicia sesión o crea tu cuenta personal.</p>
-
+    <p>Continúa tu camino de aprendizaje con tu cuenta habitual.</p>
     <form id="auth-form">
-      <label>
-        Correo electrónico
-        <input type="email" id="auth-email" required>
-      </label>
-
-      <label>
-        Contraseña
-        <input
-          type="password"
-          id="auth-password"
-          required
-          minlength="6"
-        >
-      </label>
-
-      <button class="button primary" id="auth-submit" type="submit">
-        Iniciar sesión
-      </button>
+      <label>Correo electrónico<input type="email" id="auth-email" autocomplete="username" required></label>
+      <label>Contraseña<input type="password" id="auth-password" autocomplete="current-password" required minlength="6"></label>
+      <button class="button primary" id="auth-submit" type="submit">Iniciar sesión</button>
     </form>
-
-    <button id="auth-toggle" class="text-button">
-      ¿No tienes cuenta? Crear una
-    </button>
-
+    <button id="auth-toggle" class="text-button">¿No tienes cuenta? Crear una</button>
     <p id="auth-message" class="message"></p>
   </dialog>
-
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>
