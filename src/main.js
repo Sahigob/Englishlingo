@@ -328,7 +328,7 @@ $("continue-learning").addEventListener("click",()=>{
   if(item) renderLesson(item);
 });
 $("open-full-route").addEventListener("click",()=>openLevel(progress.currentLevel||"B1"));
-$("back-home").addEventListener("click",()=>showView("welcome-view"));
+$("back-home")?.addEventListener("click",()=>showView("welcome-view"));
 $("back-levels").addEventListener("click",()=>{if(requireLogin())showView("academy-view");});
 document.querySelectorAll(".home-level").forEach(b=>b.addEventListener("click",async()=>{
   progress.currentLevel=b.dataset.level;
