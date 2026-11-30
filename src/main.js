@@ -124,30 +124,17 @@ function openLevel(level) {
 }
 
 function renderUnits() {
-  const units = courseData[selectedLevel].units;
   const stats = getCourseStats(selectedLevel);
+  const completedUnits = courseData[selectedLevel].units.filter(unit =>
+    unit.lessons.every(lesson => progress.completed.includes(lesson.id))
+  ).length;
   $("unit-list").innerHTML = `
     <div class="path-overview">
-      <div class="path-overview-row"><span>PROGRESO DEL NIVEL</span><strong>${stats.percent}%</strong></div>
+      <div class="path-overview-row"><span>PROGRESO DE ${selectedLevel}</span><strong>${stats.percent}%</strong></div>
       <div class="path-progress-track"><span style="width:${stats.percent}%"></span></div>
-      <small>${stats.done} de ${stats.total} lecciones completadas</small>
-    </div>
-    <div class="unit-path-list">${units.map((unit,i)=>{
-      const done = unit.lessons.filter(lesson=>progress.completed.includes(lesson.id)).length;
-      const total = unit.lessons.length, complete = total>0 && done===total, started = done>0;
-      const status = complete ? "Completada" : started ? "En curso" : "Disponible";
-      return `<button class="unit-button ${i===selectedUnit?'active':''} ${complete?'is-complete':''}" data-unit="${i}" aria-current="${i===selectedUnit?'step':'false'}">
-        <span class="unit-node">${complete?'✓':String(i+1).padStart(2,'0')}</span>
-        <span class="unit-button-copy"><strong>${unit.title.replace(/^Unit\s*\d+\s*:\s*/i,'')}</strong><small>${done}/${total} lecciones · ${status}</small><span class="unit-mini-track"><i style="width:${total?done/total*100:0}%"></i></span></span>
-        <span class="unit-chevron">›</span>
-      </button>`;
-    }).join("")}</div>`;
-  $("unit-list").querySelectorAll("[data-unit]").forEach(button=>button.addEventListener("click",()=>{
-    selectedUnit=Number(button.dataset.unit); activeLesson=null;
-    renderUnits(); renderLessons(); $("lesson-detail").classList.add("hidden");
-  }));
+      <small>${stats.done} de ${stats.total} lecciones · ${completedUnits}/12 unidades</small>
+    </div>`;
 }
-
 function renderLessons() {
   const units = courseData[selectedLevel].units;
   const allLessons = units.flatMap((unit, unitIndex) => unit.lessons.map((lesson, lessonIndex) => ({unit, unitIndex, lesson, lessonIndex})));
