@@ -28,11 +28,15 @@ function mergeLevel(levelData, unitMap) {
     const replacement = unitMap[index];
     if (!replacement) return unit;
     const byId = new Map(replacement.map(lesson => [lesson.id, normalizeLesson(lesson)]));
-    const lessons = unit.lessons.map(lesson => byId.get(lesson.id) || lesson);
-    replacement.forEach(lesson => {
-      if (!unit.lessons.some(original => original.id === lesson.id)) {
-        console.warn("Lección ampliada sin equivalente en course-data.js:", lesson.id);
+    const lessons = unit.lessons.map(lesson => {
+      if (byId.has(lesson.id)) return byId.get(lesson.id);
+      // En B2, las ampliaciones de las unidades 5–12 conservan ids históricos
+      // (b2-5, b2-6...) y deben ampliar la lección de gramática existente.
+      if (lesson.type === "grammar") {
+        const legacy = replacement.find(item => item.id === `b2-${index + 1}`);
+        if (legacy) return normalizeLesson({ ...legacy, id: lesson.id });
       }
+      return lesson;
     });
     return { ...unit, lessons };
   });
