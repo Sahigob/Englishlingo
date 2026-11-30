@@ -16,7 +16,7 @@ const firebaseConfig = {
 };
 
 let auth, db, currentUser = null;
-let progress = { completed: [], writing: {} };
+let progress = { completed: [], writing: {}, scores: {} };
 let selectedLevel = "B1", selectedUnit = 0, activeLesson = null;
 let activityAnswers = {};
 
@@ -56,7 +56,7 @@ async function loadProgress() {
     const snap = await getDoc(doc(db, "users", user.uid, "private", "progress"));
     if (!currentUser || currentUser.uid !== user.uid) return;
     const data = snap.exists() ? snap.data() : {};
-    progress = { ...data, completed: Array.isArray(data.completed) ? data.completed : [], writing: data.writing || {} };
+    progress = { ...data, completed: Array.isArray(data.completed) ? data.completed : [], writing: data.writing || {}, scores: data.scores || {} };
     updateProgress();
     if (!$("course-view").classList.contains("hidden")) { renderUnits(); renderLessons(); }
   } catch (e) { console.error(e); alert("No se pudo cargar tu progreso de Firebase. Comprueba las reglas de Firestore."); }
@@ -69,6 +69,7 @@ async function persistProgress() {
     await setDoc(doc(db, "users", user.uid, "private", "progress"), {
       completed: progress.completed,
       writing: progress.writing,
+      scores: progress.scores || {},
       updatedAt: serverTimestamp()
     }, { merge: true });
     return currentUser?.uid === user.uid;
@@ -187,8 +188,12 @@ function renderLesson(lesson) {
   activeLesson=lesson;activityAnswers={};
   const d=$("lesson-detail");d.classList.remove("hidden");
   const groups=[]; // { qs, transcriptId }
+  const groupResults = {};
+  let scoreCycleSaved = false;
+  const previousScore = progress.scores?.[lesson.id];
   const addGroup=(qs,hasTranscript)=>{const g=groups.length;groups.push({qs,hasTranscript});return renderQuestionGroup(qs,g);};
   let body=`<p class="eyebrow">${selectedLevel} · ${lesson.skill}</p><h3>${lesson.title}</h3><p>${lesson.intro||''}</p>`;
+  if(previousScore) body+=`<div class="lesson-score-summary"><strong>Tu mejor resultado: ${Number(previousScore.bestPercent)||0}%</strong><span>${Number(previousScore.attempts)||0} intento(s) corregido(s)</span></div>`;
   if(lesson.rule) body+=`<div class="lesson-rule"><h4>Key language</h4><p>${lesson.rule}</p></div>`;
   if(lesson.examples) body+=`<h4>Examples</h4>${lesson.examples.map(x=>`<p><strong>${x[0]}:</strong> ${x[1]}</p>`).join('')}`;
   if(lesson.vocab) body+=`<h4>Useful vocabulary</h4>${renderPairs(lesson.vocab)}`;
@@ -223,6 +228,7 @@ function renderLesson(lesson) {
   }
 
   if(lesson.questions?.length) body+=addGroup(lesson.questions,false);
+  if(groups.length) body+=`<div class="activity-progress" id="activity-progress"><strong>Práctica pendiente</strong><span>Corrige todos los bloques de preguntas. Necesitas al menos un 70% para completar esta lección.</span></div>`;
   body+=`<button id="complete-lesson" class="button primary">Mark activity as completed ✓</button><p id="activity-status" class="feedback"></p>`;
   d.innerHTML=body;
 
@@ -230,23 +236,50 @@ function renderLesson(lesson) {
   d.querySelectorAll("[data-play-track]").forEach(b=>b.addEventListener("click",()=>speakScript(lesson.tracks[Number(b.dataset.playTrack)].transcript)));
   d.querySelectorAll("[data-play-model]").forEach(b=>b.addEventListener("click",()=>speakScript(lesson.situations[Number(b.dataset.playModel)].modelAnswer)));
 
-  d.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",()=>{
-    const g=Number(b.dataset.check),qs=groups[g].qs;let score=0;
+  d.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",async()=>{
+    const g=Number(b.dataset.check),qs=groups[g].qs;let score=0,unanswered=0;
     qs.forEach((q,i)=>{
-      const selected=d.querySelector(`input[name="g${g}-q${i}"]:checked`);
-      const ok=selected&&Number(selected.value)===q.answer;if(ok)score++;
-      const f=$(`feedback-${g}-${i}`);
-      f.textContent=ok?`Correcto. ${q.explanation}`:`Revisa: la respuesta correcta es "${q.options[q.answer]}". ${q.explanation}`;
+      const selected=d.querySelector('input[name="g'+g+'-q'+i+'"]:checked');
+      const f=$("feedback-"+g+"-"+i);
+      if(!selected){unanswered++;f.textContent="Selecciona una respuesta antes de corregir.";f.style.color="#b27636";return;}
+      const ok=Number(selected.value)===q.answer;if(ok)score++;
+      f.textContent=ok?"Correcto. "+q.explanation:'Revisa: la respuesta correcta es "'+q.options[q.answer]+'". '+q.explanation;
       f.style.color=ok?'#23856d':'#b34d4d';
     });
-    $(`score-${g}`).textContent=`Puntuación: ${score}/${qs.length}.`;
-    if(groups[g].hasTranscript) $(`transcript-${g}`)?.classList.remove("hidden");
+    if(unanswered){$("score-"+g).textContent="Te faltan "+unanswered+" respuesta(s). Completa el bloque para ver tu resultado.";return;}
+    groupResults[g]={score,total:qs.length};
+    scoreCycleSaved=false;
+    $("score-"+g).textContent="Puntuación: "+score+"/"+qs.length+" ("+Math.round(score/qs.length*100)+"%).";
+    if(groups[g].hasTranscript) $("transcript-"+g)?.classList.remove("hidden");
+    const checked=Object.keys(groupResults).length;
+    const totalQuestions=groups.reduce((sum,group)=>sum+group.qs.length,0);
+    const correctAnswers=Object.values(groupResults).reduce((sum,result)=>sum+result.score,0);
+    const answeredQuestions=Object.values(groupResults).reduce((sum,result)=>sum+result.total,0);
+    const percent=answeredQuestions?Math.round(correctAnswers/answeredQuestions*100):0;
+    $("activity-progress").innerHTML="<strong>"+checked+"/"+groups.length+" bloques corregidos · "+percent+"%</strong><span>"+(checked===groups.length?(percent>=70?"¡Buen trabajo! Ya puedes completar la lección.":"Necesitas al menos un 70%. Repite los bloques que quieras mejorar."):"Sigue con los demás bloques. Necesitas al menos un 70% en el conjunto.")+"</span>";
+    if(checked===groups.length&&!scoreCycleSaved){
+      const previous=progress.scores?.[lesson.id]||{};
+      progress.scores=progress.scores||{};
+      progress.scores[lesson.id]={lastPercent:percent,bestPercent:Math.max(Number(previous.bestPercent)||0,percent),attempts:(Number(previous.attempts)||0)+1};
+      scoreCycleSaved=true;
+      if(await persistProgress()) $("activity-status").textContent="Resultado guardado en tu cuenta.";
+    }
   }));
 
   $("save-writing")?.addEventListener("click",async()=>{progress.writing[lesson.id]=$("activity-response").value;if(await persistProgress())$("activity-status").textContent="Your work has been saved to your Firebase account.";});
   d.querySelectorAll("[data-save-task]").forEach(b=>b.addEventListener("click",async()=>{const k=Number(b.dataset.saveTask);progress.writing[itemKey(lesson,k,'t')]=$(`task-response-${k}`).value;if(await persistProgress())$("activity-status").textContent=`Task ${k+1} has been saved to your Firebase account.`;}));
   d.querySelectorAll("[data-save-notes]").forEach(b=>b.addEventListener("click",async()=>{const k=Number(b.dataset.saveNotes);progress.writing[itemKey(lesson,k,'s')]=$(`speaking-notes-${k}`).value;if(await persistProgress())$("activity-status").textContent=`Notes for situation ${k+1} have been saved to your Firebase account.`;}));
-  $("complete-lesson").addEventListener("click",()=>completeLesson(lesson.id));
+  $("complete-lesson").addEventListener("click",()=>{
+    if(groups.length){
+      const checked=groups.every((_,i)=>Object.prototype.hasOwnProperty.call(groupResults,i));
+      if(!checked){$("activity-status").textContent="Antes de completar la lección, corrige todos los bloques de preguntas.";return;}
+      const total=Object.values(groupResults).reduce((sum,result)=>sum+result.total,0);
+      const correct=Object.values(groupResults).reduce((sum,result)=>sum+result.score,0);
+      const percent=total?Math.round(correct/total*100):0;
+      if(percent<70){$("activity-status").textContent="Has conseguido un "+percent+"%. Necesitas al menos un 70% para marcar esta lección como completada. Puedes repetir los ejercicios e intentarlo de nuevo.";return;}
+    }
+    completeLesson(lesson.id);
+  });
   d.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
@@ -264,6 +297,6 @@ $("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!auth){
 try{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
   $("auth-message").textContent="Comprobando tu sesión...";$("auth-dialog").showModal();
-  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog").open)$("auth-dialog").close();await loadProgress();}else{progress={completed:[],writing:{}};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
+  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog").open)$("auth-dialog").close();await loadProgress();}else{progress={completed:[],writing:{},scores:{}};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
 }catch(e){console.error(e);showLoginDialog("No se pudo conectar con Firebase. Comprueba la configuración.");}
 updateProgress();
