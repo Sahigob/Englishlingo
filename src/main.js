@@ -25,9 +25,17 @@ function showView(id) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function getCourseStats(level) {
+  const units = level ? courseData[level].units : Object.values(courseData).flatMap(data => data.units);
+  const total = units.reduce((sum, unit) => sum + unit.lessons.length, 0);
+  const done = units.reduce((sum, unit) => sum + unit.lessons.filter(lesson => progress.completed.includes(lesson.id)).length, 0);
+  return { total, done, percent: total ? Math.round(done / total * 100) : 0 };
+}
+
 function updateProgress() {
-  if ($("progress-count")) $("progress-count").textContent = progress.completed.length;
-  if ($("progress-summary")) $("progress-summary").textContent = `Has completado ${progress.completed.length} actividades.`;
+  const stats = getCourseStats();
+  if ($("progress-count")) $("progress-count").textContent = stats.done;
+  if ($("progress-summary")) $("progress-summary").textContent = `${stats.done} de ${stats.total} lecciones completadas · ${stats.percent}% del recorrido.`;
 }
 
 function showLoginDialog(message = "") {
@@ -50,7 +58,7 @@ async function loadProgress() {
     const data = snap.exists() ? snap.data() : {};
     progress = { ...data, completed: Array.isArray(data.completed) ? data.completed : [], writing: data.writing || {} };
     updateProgress();
-    if (!$("course-view").classList.contains("hidden")) renderLessons();
+    if (!$("course-view").classList.contains("hidden")) { renderUnits(); renderLessons(); }
   } catch (e) { console.error(e); alert("No se pudo cargar tu progreso de Firebase. Comprueba las reglas de Firestore."); }
 }
 
@@ -70,30 +78,70 @@ async function persistProgress() {
 async function completeLesson(id) {
   if (!progress.completed.includes(id)) progress.completed.push(id);
   if (!(await persistProgress())) { progress.completed = progress.completed.filter(x => x !== id); return; }
-  updateProgress(); renderLessons();
-  alert("Actividad completada y guardada en tu cuenta.");
+  updateProgress(); renderUnits(); renderLessons();
+  alert("Lección completada y guardada en tu cuenta.");
 }
 
 function openLevel(level) {
   if (!requireLogin()) return;
-  selectedLevel = level; selectedUnit = 0;
-  const data = courseData[level];
+  selectedLevel = level; selectedUnit = 0; activeLesson = null;
+  const data = courseData[level], stats = getCourseStats(level);
   $("course-title").textContent = `${level} · ${data.subtitle}`;
   $("course-description").textContent = data.description;
-  $("course-eyebrow").textContent = level;
+  $("course-eyebrow").textContent = `YOUR ${level} LEARNING PATH`;
+  $("lesson-detail").classList.add("hidden");
   renderUnits(); renderLessons(); showView("course-view");
 }
 
 function renderUnits() {
   const units = courseData[selectedLevel].units;
-  $("unit-list").innerHTML = units.map((u,i)=>`<button class="unit-button ${i===selectedUnit?'active':''}" data-unit="${i}">${String(i+1).padStart(2,'0')} · ${u.title}</button>`).join("");
-  document.querySelectorAll("[data-unit]").forEach(b=>b.addEventListener("click",()=>{selectedUnit=Number(b.dataset.unit);renderUnits();renderLessons();$("lesson-detail").classList.add("hidden");}));
+  const stats = getCourseStats(selectedLevel);
+  $("unit-list").innerHTML = `
+    <div class="path-overview">
+      <div class="path-overview-row"><span>PROGRESO DEL NIVEL</span><strong>${stats.percent}%</strong></div>
+      <div class="path-progress-track"><span style="width:${stats.percent}%"></span></div>
+      <small>${stats.done} de ${stats.total} lecciones completadas</small>
+    </div>
+    <div class="unit-path-list">${units.map((unit,i)=>{
+      const done = unit.lessons.filter(lesson=>progress.completed.includes(lesson.id)).length;
+      const total = unit.lessons.length, complete = total>0 && done===total, started = done>0;
+      const status = complete ? "Completada" : started ? "En curso" : "Disponible";
+      return `<button class="unit-button ${i===selectedUnit?'active':''} ${complete?'is-complete':''}" data-unit="${i}" aria-current="${i===selectedUnit?'step':'false'}">
+        <span class="unit-node">${complete?'✓':String(i+1).padStart(2,'0')}</span>
+        <span class="unit-button-copy"><strong>${unit.title.replace(/^Unit\s*\d+\s*:\s*/i,'')}</strong><small>${done}/${total} lecciones · ${status}</small><span class="unit-mini-track"><i style="width:${total?done/total*100:0}%"></i></span></span>
+        <span class="unit-chevron">›</span>
+      </button>`;
+    }).join("")}</div>`;
+  $("unit-list").querySelectorAll("[data-unit]").forEach(button=>button.addEventListener("click",()=>{
+    selectedUnit=Number(button.dataset.unit); activeLesson=null;
+    renderUnits(); renderLessons(); $("lesson-detail").classList.add("hidden");
+  }));
 }
 
 function renderLessons() {
   const unit = courseData[selectedLevel].units[selectedUnit];
-  $("lesson-list").innerHTML = `<h3>${unit.title}</h3><p>${unit.goal}</p>${unit.lessons.map((l,i)=>{const done=progress.completed.includes(l.id);return `<article class="lesson-item"><div><h4>${done?'✓ ':''}${l.title}</h4><p>${l.skill} · ${l.duration} minutos</p></div><button data-lesson="${i}">${done?'Repasar':'Comenzar'} →</button></article>`;}).join("")}`;
-  document.querySelectorAll("[data-lesson]").forEach(b=>b.addEventListener("click",()=>renderLesson(unit.lessons[Number(b.dataset.lesson)])));
+  const done = unit.lessons.filter(lesson=>progress.completed.includes(lesson.id)).length;
+  const total = unit.lessons.length, percent = total ? Math.round(done/total*100) : 0;
+  const nextLesson = unit.lessons.find(lesson=>!progress.completed.includes(lesson.id));
+  $("lesson-list").innerHTML = `
+    <div class="unit-content-heading">
+      <div><span class="section-kicker">UNIT ${String(selectedUnit+1).padStart(2,'0')} · ${selectedLevel}</span><h3>${unit.title.replace(/^Unit\s*\d+\s*:\s*/i,'')}</h3><p>${unit.goal}</p></div>
+      <div class="unit-completion"><strong>${done}/${total}</strong><span>completadas</span></div>
+    </div>
+    <div class="unit-content-progress"><span style="width:${percent}%"></span></div>
+    ${nextLesson ? `<div class="next-lesson-hint"><span class="next-lesson-icon">↗</span><div><strong>Tu siguiente paso</strong><small>${nextLesson.title}</small></div><span class="next-lesson-label">RECOMENDADA</span></div>` : `<div class="unit-finished-banner"><strong>¡Unidad completada!</strong><span>Has terminado todas las lecciones de esta unidad. Puedes repasarlas cuando quieras.</span></div>`}
+    <div class="lesson-path-list">${unit.lessons.map((lesson,i)=>{
+      const completed=progress.completed.includes(lesson.id);
+      const isNext=!!nextLesson && nextLesson.id===lesson.id;
+      const skill=String(lesson.skill||"Practice");
+      const skillClass=skill.toLowerCase().replace(/[^a-z]+/g,"-");
+      return `<article class="lesson-item ${completed?'is-done':''} ${isNext?'is-next':''}">
+        <div class="lesson-number">${completed?'✓':String(i+1).padStart(2,'0')}</div>
+        <div class="lesson-card-copy"><div class="lesson-card-meta"><span class="skill-chip skill-${skillClass}">${skill}</span><span>${lesson.duration||20} min</span></div><h4>${lesson.title}</h4><p>${completed?'Lección completada':isNext?'Siguiente lección recomendada':'Lista para empezar'}</p></div>
+        <button data-lesson="${i}" class="lesson-start-button">${completed?'Repasar':isNext?'Empezar':'Ver lección'} <span>→</span></button>
+      </article>`;
+    }).join("")}</div>`;
+  $("lesson-list").querySelectorAll("[data-lesson]").forEach(button=>button.addEventListener("click",()=>renderLesson(unit.lessons[Number(button.dataset.lesson)])));
 }
 
 function speak(text) {

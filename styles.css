@@ -838,3 +838,64 @@ body.lingo-app { background:var(--bg); color:var(--ink); font-family:'DM Sans',s
  .app-footer { padding:20px 16px;flex-direction:column;gap:7px; }
  .lingo-app dialog { padding:25px 21px; }
 }
+
+
+/* ENGLISHLINGO · LEARNING PATH */
+.path-overview { padding:14px 14px 16px;margin:0 0 15px;border-radius:13px;background:#f6f9f4;border:1px solid #e8eee5; }
+.path-overview-row { display:flex;justify-content:space-between;align-items:center;color:#8b9a8f;font-size:8px;font-weight:800;letter-spacing:1.2px; }
+.path-overview-row strong { color:var(--lingo-green);font:800 16px Manrope;letter-spacing:0; }
+.path-progress-track,.unit-mini-track,.unit-content-progress { display:block;height:5px;overflow:hidden;border-radius:10px;background:#e6ece4; }
+.path-progress-track { margin:10px 0 7px; }
+.path-progress-track span,.unit-mini-track i,.unit-content-progress span { display:block;height:100%;border-radius:inherit;background:#70a47e;transition:width .25s ease; }
+.path-overview small { color:#91a097;font-size:9px; }
+.unit-path-list { position:relative; }
+.lingo-app .unit-button { display:flex;align-items:center;gap:11px;width:100%;min-height:70px;padding:10px 9px;margin:4px 0;text-align:left;background:transparent;border:1px solid transparent;border-radius:13px;color:var(--ink); }
+.lingo-app .unit-button.active { background:#f0f6ee;border-color:#e1ebdf; }
+.lingo-app .unit-button.is-complete .unit-node { background:#dceede;color:#39734f;border-color:#cfe4d1; }
+.unit-node { display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid #e3eae1;background:#fff;color:#89968e;font:800 10px Manrope; }
+.unit-button.active .unit-node { background:var(--lingo-green);border-color:var(--lingo-green);color:#fff;box-shadow:0 3px 0 #c9ddcd; }
+.unit-button-copy { display:flex;flex:1;min-width:0;flex-direction:column;gap:4px; }
+.unit-button-copy strong { color:#42554a;font:700 10px/1.35 Manrope; }
+.unit-button-copy small { color:#96a197;font-size:8px; }
+.unit-mini-track { height:3px;margin-top:2px; }
+.unit-mini-track i { background:#83a98a; }
+.unit-chevron { color:#aab5ac;font-size:19px; }
+.unit-content-heading { display:flex;justify-content:space-between;gap:15px;align-items:flex-start; }
+.unit-content-heading h3 { margin:7px 0 8px;color:var(--lingo-dark);font:800 23px/1.2 Manrope;letter-spacing:-.7px; }
+.unit-content-heading p { max-width:620px;margin:0;color:#7e8d82;font-size:11px;line-height:1.7; }
+.unit-completion { display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;padding:7px 10px;border-radius:10px;background:#f4f8f2; }
+.unit-completion strong { color:var(--lingo-green);font:800 18px Manrope; }
+.unit-completion span { color:#97a298;font-size:8px; }
+.unit-content-progress { height:5px;margin:17px 0 15px; }
+.next-lesson-hint,.unit-finished-banner { display:flex;align-items:center;gap:11px;padding:12px 14px;margin:0 0 14px;border:1px solid #e4eee2;border-radius:12px;background:#f7faf5; }
+.next-lesson-icon { display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:10px;background:#e5f1e5;color:var(--lingo-green);font-size:17px; }
+.next-lesson-hint div { display:flex;flex:1;flex-direction:column;gap:3px;min-width:0; }
+.next-lesson-hint strong,.unit-finished-banner strong { color:#47624f;font:700 10px Manrope; }
+.next-lesson-hint small,.unit-finished-banner span { color:#8b998e;font-size:9px;line-height:1.5; }
+.next-lesson-label { color:#9aa99b;font-size:7px;font-weight:800;letter-spacing:1px; }
+.unit-finished-banner { align-items:flex-start;flex-direction:column;gap:4px; }
+.lesson-path-list { display:flex;flex-direction:column;gap:9px; }
+.lingo-app .lesson-item { display:flex;align-items:center;gap:13px;padding:14px;border-radius:14px;background:#fff; }
+.lingo-app .lesson-item.is-done { border-color:#dcebdd;background:#fbfdf9; }
+.lingo-app .lesson-item.is-next { border-color:#c8dfcc;box-shadow:0 3px 12px #477e5210; }
+.lesson-number { display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#f0f3ed;color:#87968a;font:800 10px Manrope; }
+.lesson-item.is-done .lesson-number { background:#e2f0e2;color:#427b50; }
+.lesson-item.is-next .lesson-number { background:#e8f2e7;color:var(--lingo-green); }
+.lesson-card-copy { flex:1;min-width:0; }
+.lesson-card-meta { display:flex;align-items:center;gap:8px;margin-bottom:5px;color:#a0aaa1;font-size:8px; }
+.skill-chip { padding:3px 7px;border-radius:5px;background:#f0f3ed;color:#75877a;font-size:7px;font-weight:800;letter-spacing:.5px;text-transform:uppercase; }
+.skill-grammar { background:#edf2fb;color:#657da7; }.skill-vocabulary { background:#fbf1df;color:#a78343; }.skill-reading { background:#eaf3ed;color:#53816a; }.skill-listening { background:#f8ece8;color:#b27661; }.skill-writing { background:#f1edf8;color:#8873a4; }.skill-speaking { background:#e8f2f1;color:#4e8580; }
+.lingo-app .lesson-item h4 { margin:0 0 4px;color:#334a3d;font:700 11px/1.4 Manrope; }
+.lingo-app .lesson-item p { margin:0;color:#9aa59b;font-size:8px; }
+.lingo-app .lesson-item .lesson-start-button { flex:0 0 auto;padding:9px 10px;border:1px solid #e4ece2;border-radius:9px;background:#f8faf6;color:#50775b;font-size:9px;white-space:nowrap; }
+.lesson-start-button span { margin-left:6px;font-size:13px; }
+.lingo-app .lesson-item.is-next .lesson-start-button { background:var(--lingo-green);border-color:var(--lingo-green);color:#fff; }
+@media(max-width:600px) {
+ .unit-content-heading h3 { font-size:19px; }
+ .unit-completion { padding:6px 8px; }
+ .lingo-app .lesson-item { gap:9px;padding:11px 9px; }
+ .lesson-number { flex-basis:29px;width:29px;height:29px;border-radius:9px; }
+ .lingo-app .lesson-item h4 { font-size:10px; }
+ .lingo-app .lesson-item .lesson-start-button { padding:8px 7px;font-size:8px; }
+ .next-lesson-label { display:none; }
+}
