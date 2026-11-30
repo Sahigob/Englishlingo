@@ -330,7 +330,12 @@ $("continue-learning").addEventListener("click",()=>{
 $("open-full-route").addEventListener("click",()=>openLevel(progress.currentLevel||"B1"));
 $("back-home").addEventListener("click",()=>showView("welcome-view"));
 $("back-levels").addEventListener("click",()=>{if(requireLogin())showView("academy-view");});
-document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>openLevel(b.dataset.level)));
+document.querySelectorAll(".home-level").forEach(b=>b.addEventListener("click",async()=>{
+  progress.currentLevel=b.dataset.level;
+  renderDashboard();
+  await persistProgress();
+}));
+document.querySelectorAll(".home-route-card").forEach(b=>b.addEventListener("click",()=>openLevel(b.dataset.level)));
 $("auth-button").addEventListener("click",async()=>{if(currentUser){try{await signOut(auth);}catch(e){console.error(e);alert("No se pudo cerrar sesión.");}}else showLoginDialog();});
 $("close-auth").addEventListener("click",()=>{if(currentUser)$("auth-dialog").close();else $("auth-message").textContent="Inicia sesión para continuar.";});
 $("auth-dialog").addEventListener("cancel",e=>{if(!currentUser)e.preventDefault();});
