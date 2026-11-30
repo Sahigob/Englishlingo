@@ -136,9 +136,11 @@ function renderLessons() {
       const isNext=!!nextLesson && nextLesson.id===lesson.id;
       const skill=String(lesson.skill||"Practice");
       const skillClass=skill.toLowerCase().replace(/[^a-z]+/g,"-");
+      const score=progress.scores?.[lesson.id];
+      const scoreLabel=score?` · Mejor nota ${Number(score.bestPercent)||0}% · ${Number(score.attempts)||0} intentos`:"";
       return `<article class="lesson-item ${completed?'is-done':''} ${isNext?'is-next':''}">
         <div class="lesson-number">${completed?'✓':String(i+1).padStart(2,'0')}</div>
-        <div class="lesson-card-copy"><div class="lesson-card-meta"><span class="skill-chip skill-${skillClass}">${skill}</span><span>${lesson.duration||20} min</span></div><h4>${lesson.title}</h4><p>${completed?'Lección completada':isNext?'Siguiente lección recomendada':'Lista para empezar'}</p></div>
+        <div class="lesson-card-copy"><div class="lesson-card-meta"><span class="skill-chip skill-${skillClass}">${skill}</span><span>${lesson.duration||20} min</span></div><h4>${lesson.title}</h4><p>${completed?'Lección completada':isNext?'Siguiente lección recomendada':'Lista para empezar'}${scoreLabel}</p></div>
         <button data-lesson="${i}" class="lesson-start-button">${completed?'Repasar':isNext?'Empezar':'Ver lección'} <span>→</span></button>
       </article>`;
     }).join("")}</div>`;
