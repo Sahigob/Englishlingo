@@ -919,3 +919,9 @@ body.lingo-app { background:var(--bg); color:var(--ink); font-family:'DM Sans',s
   .lesson-score-summary,.activity-progress { padding:11px 12px; }
   .lesson-score-summary span { font-size:9px; }
 }
+
+/* ENGLISHLINGO · LESSON SCORE LABEL */
+.lingo-app .lesson-card-copy p { line-height:1.55; }
+@media(max-width:600px) {
+  .lingo-app .lesson-card-copy p { font-size:8px; }
+}
