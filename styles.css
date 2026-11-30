@@ -995,3 +995,79 @@ body.lingo-app { background:var(--bg); color:var(--ink); font-family:'DM Sans',s
  .home-section-heading { align-items:flex-start;flex-direction:column; }
  .home-tools-section .tool-grid { grid-template-columns:1fr; }
 }
+
+
+/* Guided learning path */
+.course-screen { max-width: 900px; }
+.course-back { margin-bottom: 18px; }
+.course-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.course-layout { display:block; margin-top:20px; }
+.unit-sidebar { padding:14px 18px; margin-bottom:18px; }
+.unit-sidebar h3,.sidebar-hint { display:none; }
+.unit-sidebar #unit-list { display:block; }
+.path-overview { display:grid; grid-template-columns:1fr auto; gap:7px 14px; align-items:center; }
+.path-overview-row { display:contents; }
+.path-overview-row span { font-size:11px; font-weight:800; letter-spacing:1px; color:var(--muted); }
+.path-overview-row strong { color:var(--blue); font-size:20px; }
+.path-progress-track,.journey-progress,.unit-content-progress { grid-column:1/-1; height:8px; overflow:hidden; background:#e9edf4; border-radius:20px; }
+.path-progress-track span,.journey-progress span,.unit-content-progress span { display:block; height:100%; border-radius:inherit; background:#58b77a; }
+.path-overview small { grid-column:1/-1; color:var(--muted); font-size:11px; }
+.lesson-area { padding:24px clamp(14px,4vw,36px); }
+.journey-topline { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+.journey-topline h3 { margin:5px 0; font-size:25px; color:var(--navy); }
+.journey-topline p { margin:0; color:var(--muted); font-size:13px; }
+.journey-total { text-align:right; white-space:nowrap; }
+.journey-total strong,.journey-total small { display:block; }
+.journey-total strong { color:var(--blue); font-size:20px; }
+.journey-total small { color:var(--muted); font-size:10px; }
+.journey-progress { margin:18px 0 25px; }
+.duo-unit { padding:5px 0 18px; }
+.duo-unit-heading { display:flex; align-items:center; gap:12px; padding:13px 14px; margin-bottom:12px; border-radius:13px; background:#f2f5fb; }
+.duo-unit-number { width:37px; height:37px; display:grid; place-items:center; flex:none; border-radius:12px; color:white; background:#647b9d; font-weight:800; }
+.duo-unit-heading small { color:var(--blue); font-size:9px; font-weight:800; letter-spacing:1.3px; }
+.duo-unit-heading h4 { margin:2px 0 0; font-size:14px; color:var(--navy); }
+.duo-unit-count { margin-left:auto; color:var(--muted); font-size:11px; font-weight:700; }
+.duo-nodes { position:relative; padding:4px 0 8px; }
+.duo-node-row { min-height:82px; display:flex; align-items:center; gap:13px; position:relative; padding:8px 10px; }
+.duo-node-row:nth-child(4n+1) { padding-left:clamp(12px,8vw,90px); }
+.duo-node-row:nth-child(4n+2) { padding-left:clamp(45px,18vw,180px); }
+.duo-node-row:nth-child(4n+3) { padding-left:clamp(25px,13vw,130px); }
+.duo-node-row:nth-child(4n+4) { padding-left:clamp(4px,4vw,42px); }
+.duo-node-connector { display:none; }
+.duo-node { width:58px; height:58px; flex:none; border:0; border-radius:50%; color:white; background:#8a9ab0; box-shadow:0 5px 0 #667a94,0 8px 15px #263b591c; font-size:23px; font-weight:800; transition:transform .15s,filter .15s; }
+.duo-node-row:not(.is-locked) .duo-node:active { transform:translateY(4px); box-shadow:0 1px 0 #667a94; }
+.duo-node-row.is-current .duo-node { width:66px; height:66px; background:#58b77a; box-shadow:0 6px 0 #368c59,0 9px 18px #368c5930; outline:5px solid #e4f5e9; }
+.duo-node-row.is-complete .duo-node { background:#4169e1; box-shadow:0 5px 0 #294cae; }
+.duo-node-row.is-locked .duo-node { color:#aab3c0; background:#e8ebf0; box-shadow:0 4px 0 #d1d6df; cursor:not-allowed; }
+.duo-node-label { min-width:0; max-width:390px; padding:8px 0; display:flex; flex-direction:column; gap:5px; text-align:left; border:0; background:transparent; color:var(--ink); }
+.duo-node-label strong { font-size:12px; line-height:1.35; }
+.duo-node-label small { color:var(--muted); font-size:10px; line-height:1.4; }
+.duo-node-row.is-locked .duo-node-label { opacity:.48; cursor:not-allowed; }
+.duo-start-tag { margin-left:auto; padding:6px 9px; border-radius:20px; background:#e6f5eb; color:#348657; font-size:9px; font-weight:900; letter-spacing:.6px; white-space:nowrap; }
+.lesson-detail { margin-top:0; padding:clamp(18px,4vw,34px); background:#fff; border:1px solid var(--line); }
+.path-back { margin:0 0 25px; padding:9px 0; border:0; background:transparent; color:var(--blue); font-size:11px; font-weight:800; letter-spacing:.8px; }
+.lesson-session-heading { padding-bottom:18px; border-bottom:1px solid var(--line); }
+.lesson-session-kicker { color:var(--blue); font-size:10px; font-weight:800; letter-spacing:1.3px; }
+.lesson-session-heading h3 { margin:9px 0; font-size:clamp(23px,4vw,32px); color:var(--navy); }
+.lesson-session-heading p { color:var(--muted); line-height:1.7; }
+.is-learning .unit-sidebar,.is-learning .course-heading,.is-learning .course-back { display:none; }
+.is-learning .course-layout { margin-top:0; }
+.is-learning .lesson-area { padding:0; border:0; background:transparent; }
+.is-learning .lesson-detail { display:block; }
+@media(max-width:600px) {
+  .course-screen { padding:25px 12px 70px; }
+  .course-heading { padding:0 5px; }
+  .course-heading h2 { font-size:27px; }
+  .course-level-stamp { display:none; }
+  .unit-sidebar { padding:12px; }
+  .lesson-area { padding:17px 10px; }
+  .duo-node-row { min-height:76px; gap:10px; }
+  .duo-node { width:51px; height:51px; font-size:20px; }
+  .duo-node-row.is-current .duo-node { width:58px; height:58px; }
+  .duo-node-label strong { font-size:11px; }
+  .duo-node-label small { font-size:9px; }
+  .duo-start-tag { display:none; }
+  .journey-topline h3 { font-size:21px; }
+  .journey-topline p { font-size:11px; }
+  .duo-unit-heading { padding:11px; }
+}
