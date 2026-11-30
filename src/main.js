@@ -300,7 +300,7 @@ function renderLesson(lesson) {
   $("save-writing")?.addEventListener("click",async()=>{progress.writing[lesson.id]=$("activity-response").value;if(await persistProgress())$("activity-status").textContent="Your work has been saved to your Firebase account.";});
   d.querySelectorAll("[data-save-task]").forEach(b=>b.addEventListener("click",async()=>{const k=Number(b.dataset.saveTask);progress.writing[itemKey(lesson,k,'t')]=$(`task-response-${k}`).value;if(await persistProgress())$("activity-status").textContent=`Task ${k+1} has been saved to your Firebase account.`;}));
   d.querySelectorAll("[data-save-notes]").forEach(b=>b.addEventListener("click",async()=>{const k=Number(b.dataset.saveNotes);progress.writing[itemKey(lesson,k,'s')]=$(`speaking-notes-${k}`).value;if(await persistProgress())$("activity-status").textContent=`Notes for situation ${k+1} have been saved to your Firebase account.`;}));
-  $("complete-lesson").addEventListener("click",()=>{
+  $("complete-lesson")?.addEventListener("click",()=>{
     if(groups.length){
       const checked=groups.every((_,i)=>Object.prototype.hasOwnProperty.call(groupResults,i));
       if(!checked){$("activity-status").textContent="Antes de completar la lección, corrige todos los bloques de preguntas.";return;}
@@ -316,8 +316,8 @@ function renderLesson(lesson) {
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-$("start-button").addEventListener("click",()=>{if(requireLogin()){renderDashboard();showView("academy-view");}});
-$("continue-learning").addEventListener("click",()=>{
+$("start-button")?.addEventListener("click",()=>{if(requireLogin()){renderDashboard();showView("academy-view");}});
+$("continue-learning")?.addEventListener("click",()=>{
   if(!requireLogin())return;
   const level=$("continue-learning").dataset.level||"B1";
   const unit=Number($("continue-learning").dataset.unit||0);
@@ -327,23 +327,23 @@ $("continue-learning").addEventListener("click",()=>{
   openLevel(level);
   if(item) renderLesson(item);
 });
-$("open-full-route").addEventListener("click",()=>openLevel(progress.currentLevel||"B1"));
+$("open-full-route")?.addEventListener("click",()=>openLevel(progress.currentLevel||"B1"));
 $("back-home")?.addEventListener("click",()=>showView("welcome-view"));
-$("back-levels").addEventListener("click",()=>{if(requireLogin())showView("academy-view");});
+$("back-levels")?.addEventListener("click",()=>{if(requireLogin())showView("academy-view");});
 document.querySelectorAll(".home-level").forEach(b=>b.addEventListener("click",async()=>{
   progress.currentLevel=b.dataset.level;
   renderDashboard();
   await persistProgress();
 }));
 document.querySelectorAll(".home-route-card").forEach(b=>b.addEventListener("click",()=>openLevel(b.dataset.level)));
-$("auth-button").addEventListener("click",async()=>{if(currentUser){try{await signOut(auth);}catch(e){console.error(e);alert("No se pudo cerrar sesión.");}}else showLoginDialog();});
-$("close-auth").addEventListener("click",()=>{if(currentUser)$("auth-dialog").close();else $("auth-message").textContent="Inicia sesión para continuar.";});
-$("auth-dialog").addEventListener("cancel",e=>{if(!currentUser)e.preventDefault();});
+$("auth-button")?.addEventListener("click",async()=>{if(currentUser){try{await signOut(auth);}catch(e){console.error(e);alert("No se pudo cerrar sesión.");}}else showLoginDialog();});
+$("close-auth")?.addEventListener("click",()=>{if(currentUser)$("auth-dialog").close();else $("auth-message").textContent="Inicia sesión para continuar.";});
+$("auth-dialog")?.addEventListener("cancel",e=>{if(!currentUser)e.preventDefault();});
 $("auth-title").textContent="Accede a tu academia";$("auth-submit").textContent="Iniciar sesión";$("auth-toggle")?.classList.add("hidden");
-$("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(!auth){$("auth-message").textContent="Firebase no está disponible.";return;}$("auth-submit").disabled=true;$("auth-message").textContent="Comprobando acceso...";try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-password").value);$("auth-dialog").close();$("auth-form").reset();}catch(err){console.error(err);$("auth-message").textContent="No se pudo acceder. Comprueba el correo y la contraseña.";}finally{$("auth-submit").disabled=false;}});
+$("auth-form")?.addEventListener("submit",async e=>{e.preventDefault();if(!auth){$("auth-message").textContent="Firebase no está disponible.";return;}$("auth-submit").disabled=true;$("auth-message").textContent="Comprobando acceso...";try{await signInWithEmailAndPassword(auth,$("auth-email").value.trim(),$("auth-password").value);$("auth-dialog").close();$("auth-form").reset();}catch(err){console.error(err);$("auth-message").textContent="No se pudo acceder. Comprueba el correo y la contraseña.";}finally{$("auth-submit").disabled=false;}});
 try{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
   $("auth-message").textContent="Comprobando tu sesión...";$("auth-dialog").showModal();
-  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog").open)$("auth-dialog").close();await loadProgress();}else{progress={completed:[],writing:{},scores:{},currentLevel:"B1"};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
+  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog")?.open)$("auth-dialog").close();showView("academy-view");await loadProgress();}else{progress={completed:[],writing:{},scores:{},currentLevel:"B1"};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
 }catch(e){console.error(e);showLoginDialog("No se pudo conectar con Firebase. Comprueba la configuración.");}
 updateProgress();
