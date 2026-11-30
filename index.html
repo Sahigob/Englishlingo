@@ -45,54 +45,55 @@
     </section>
 
     <section id="academy-view" class="academy dashboard hidden">
-      <div class="dashboard-heading">
+      <div class="home-welcome">
         <div>
-          <p class="eyebrow"><span class="eyebrow-dot"></span> TU ESPACIO DE APRENDIZAJE</p>
-          <h2>¿Qué te apetece<br class="mobile-break"> practicar hoy?</h2>
-          <p>Elige tu siguiente paso y sigue construyendo confianza en inglés.</p>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> TU ACADEMIA PERSONAL</p>
+          <h1>¡Hola! <span>Let's keep going.</span></h1>
+          <p>Un pequeño paso hoy te acerca a hablar inglés con más confianza.</p>
         </div>
-        <button id="back-home" class="button outline home-button">Inicio</button>
+        <div class="home-level-switch" aria-label="Selecciona tu nivel">
+          <button class="home-level active" data-level="B1">B1</button>
+          <button class="home-level" data-level="B2">B2</button>
+        </div>
       </div>
 
-      <section class="level-section">
-        <div class="section-title-row"><div><span class="section-kicker">01 / LEARNING PATH</span><h3>Elige tu nivel</h3></div><span class="section-side-note">24 unidades · B1 + B2</span></div>
-        <div class="level-grid">
-          <article class="level-card b1">
-            <div class="level-card-top"><span class="level-label">INTERMEDIATE</span><span class="level-icon">↗</span></div>
-            <div class="level-card-main"><h3>B1</h3><div><h4>Gana autonomía</h4><p>Habla con confianza sobre tu día a día, viajes, experiencias y trabajo.</p></div></div>
-            <div class="level-card-bottom"><span>12 UNIDADES</span><button class="button level-action" data-level="B1">Continuar con B1 <span>→</span></button></div>
-          </article>
-          <article class="level-card b2">
-            <div class="level-card-top"><span class="level-label">UPPER INTERMEDIATE</span><span class="level-icon">✦</span></div>
-            <div class="level-card-main"><h3>B2</h3><div><h4>Exprésate mejor</h4><p>Comprende ideas complejas, argumenta y comunícate con naturalidad.</p></div></div>
-            <div class="level-card-bottom"><span>12 UNIDADES</span><button class="button level-action" data-level="B2">Explorar B2 <span>→</span></button></div>
-          </article>
+      <section class="continue-panel">
+        <div class="continue-copy">
+          <span class="continue-kicker">TU SIGUIENTE PASO · <span id="home-current-level">B1</span></span>
+          <h2 id="home-next-title">Preparando tu recorrido…</h2>
+          <p id="home-next-description">Tu siguiente lección aparecerá aquí.</p>
+          <div class="today-goal"><span class="today-goal-icon">✦</span><span><strong>Tu objetivo de hoy</strong><small>Completa una sesión y sigue avanzando.</small></span></div>
+          <button id="continue-learning" class="button continue-button">CONTINUAR APRENDIENDO <span>→</span></button>
+        </div>
+        <div class="continue-art" aria-hidden="true">
+          <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
+          <div class="art-book"><span>YOUR NEXT STEP</span><strong id="home-next-number">01</strong><small>ONE LESSON AT A TIME</small></div>
+          <span class="art-star star-a">✦</span><span class="art-star star-b">✧</span>
         </div>
       </section>
 
-      <section class="dashboard-tools">
-        <div class="section-title-row"><div><span class="section-kicker">02 / PRACTICE & GROW</span><h3>Entrena tus habilidades</h3></div></div>
+      <section class="home-stats" aria-label="Tu progreso">
+        <article class="home-stat"><span class="home-stat-icon">◎</span><div><strong id="home-level-progress">0%</strong><small>Progreso del nivel</small></div><div class="home-stat-track"><i id="home-level-progress-bar"></i></div></article>
+        <article class="home-stat"><span class="home-stat-icon">✓</span><div><strong id="home-lessons-done">0</strong><small>Lecciones completadas</small></div><div class="home-stat-note" id="home-lessons-total">de 0 lecciones</div></article>
+        <article class="home-stat"><span class="home-stat-icon">↗</span><div><strong id="home-units-done">0/12</strong><small>Unidades terminadas</small></div><div class="home-stat-note">Sigue paso a paso</div></article>
+      </section>
+
+      <section class="home-route-section">
+        <div class="home-section-heading"><div><span class="section-kicker">TU CAMINO</span><h3>Tu ruta de aprendizaje</h3><p>24 unidades para avanzar de forma progresiva.</p></div><button id="open-full-route" class="text-button">Ver recorrido completo →</button></div>
+        <div class="home-route-cards">
+          <button class="home-route-card route-b1" data-level="B1"><span class="route-level">B1 · INTERMEDIATE</span><strong>Gana autonomía</strong><span>12 unidades · Comunicación cotidiana</span><i id="home-b1-progress"></i></button>
+          <button class="home-route-card route-b2" data-level="B2"><span class="route-level">B2 · UPPER INTERMEDIATE</span><strong>Exprésate con soltura</strong><span>12 unidades · Ideas y argumentos complejos</span><i id="home-b2-progress"></i></button>
+        </div>
+      </section>
+
+      <section class="home-tools-section">
+        <div class="home-section-heading"><div><span class="section-kicker">HERRAMIENTAS COMPLEMENTARIAS</span><h3>Practica un poco más</h3></div></div>
         <div class="tool-grid">
-          <article class="tool-card speaking-tool">
-            <div class="tool-icon">✳</div><div class="tool-content"><span class="tool-label">SPEAKING · LISTENING</span><h3>Habla con tu profesor IA</h3><p>Practica conversaciones, elige un tema y gana soltura hablando inglés.</p><a class="button tool-link" href="./dispositivo.html?topic=free">Empezar a hablar <span>→</span></a></div>
-            <div class="tool-decoration" aria-hidden="true">“</div>
-          </article>
-          <article class="tool-card exam-tool">
-            <div class="tool-icon">◎</div><div class="tool-content"><span class="tool-label">EXAM PRACTICE</span><h3>Prepara tus exámenes</h3><p>Practica las cuatro destrezas con pruebas de B1 y B2.</p><a class="button tool-link" href="./examen.html">Hacer un examen <span>→</span></a></div>
-            <div class="tool-decoration exam-decoration" aria-hidden="true">✓</div>
-          </article>
-          <article class="tool-card progress-tool">
-            <div class="tool-icon">↗</div><div class="tool-content"><span class="tool-label">YOUR PROGRESS</span><h3>Tu evolución</h3><p>Revisa tus resultados, detecta fortalezas y descubre qué repasar.</p><a class="button tool-link" href="./progreso.html">Ver mi evolución <span>→</span></a></div>
-            <div class="tool-decoration progress-decoration" aria-hidden="true">✦</div>
-          </article>
+          <article class="tool-card speaking-tool"><div class="tool-icon">✳</div><div class="tool-content"><span class="tool-label">SPEAKING · LISTENING</span><h3>Habla con tu profesor IA</h3><p>Practica conversaciones y gana soltura hablando inglés.</p><a class="button tool-link" href="./dispositivo.html?topic=free">Practicar conversación <span>→</span></a></div></article>
+          <article class="tool-card exam-tool"><div class="tool-icon">◎</div><div class="tool-content"><span class="tool-label">EXAM PRACTICE</span><h3>Prepara tus exámenes</h3><p>Pruebas especiales para comprobar tu nivel.</p><a class="button tool-link" href="./examen.html">Hacer un examen <span>→</span></a></div></article>
+          <article class="tool-card progress-tool"><div class="tool-icon">↗</div><div class="tool-content"><span class="tool-label">YOUR PROGRESS</span><h3>Tu informe de progreso</h3><p>Consulta tus resultados y descubre qué repasar.</p><a class="button tool-link" href="./progreso.html">Ver mi evolución <span>→</span></a></div></article>
         </div>
       </section>
-
-      <section class="progress-panel dashboard-progress">
-        <div class="progress-copy"><span class="section-kicker">03 / KEEP GOING</span><h3>Cada lección cuenta</h3><p id="progress-summary">Completa una lección para empezar a ver tu progreso.</p></div>
-        <div class="progress-number"><strong id="progress-count">0</strong><span>lecciones completadas</span></div>
-      </section>
-      <div class="dashboard-quote"><span>“</span><p>A little progress each day adds up to big results.</p><small>YOUR ENGLISH JOURNEY</small></div>
     </section>
 
     <section id="course-view" class="course course-screen hidden">
