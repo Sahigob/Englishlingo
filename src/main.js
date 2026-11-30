@@ -109,7 +109,7 @@ async function completeLesson(id) {
   if (!progress.completed.includes(id)) progress.completed.push(id);
   if (!(await persistProgress())) { progress.completed = progress.completed.filter(x => x !== id); return; }
   updateProgress(); renderUnits(); renderLessons();
-  alert("Lección completada y guardada en tu cuenta.");
+  $("lesson-detail").classList.add("hidden"); $("lesson-list").classList.remove("hidden"); $("course-view").classList.remove("is-learning"); window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function openLevel(level) {
@@ -149,33 +149,35 @@ function renderUnits() {
 }
 
 function renderLessons() {
-  const unit = courseData[selectedLevel].units[selectedUnit];
-  const done = unit.lessons.filter(lesson=>progress.completed.includes(lesson.id)).length;
-  const total = unit.lessons.length, percent = total ? Math.round(done/total*100) : 0;
-  const nextLesson = unit.lessons.find(lesson=>!progress.completed.includes(lesson.id));
-  $("lesson-list").innerHTML = `
-    <div class="unit-content-heading">
-      <div><span class="section-kicker">UNIT ${String(selectedUnit+1).padStart(2,'0')} · ${selectedLevel}</span><h3>${unit.title.replace(/^Unit\s*\d+\s*:\s*/i,'')}</h3><p>${unit.goal}</p></div>
-      <div class="unit-completion"><strong>${done}/${total}</strong><span>completadas</span></div>
-    </div>
-    <div class="unit-content-progress"><span style="width:${percent}%"></span></div>
-    ${nextLesson ? `<div class="next-lesson-hint"><span class="next-lesson-icon">↗</span><div><strong>Tu siguiente paso</strong><small>${nextLesson.title}</small></div><span class="next-lesson-label">RECOMENDADA</span></div>` : `<div class="unit-finished-banner"><strong>¡Unidad completada!</strong><span>Has terminado todas las lecciones de esta unidad. Puedes repasarlas cuando quieras.</span></div>`}
-    <div class="lesson-path-list">${unit.lessons.map((lesson,i)=>{
-      const completed=progress.completed.includes(lesson.id);
-      const isNext=!!nextLesson && nextLesson.id===lesson.id;
-      const skill=String(lesson.skill||"Practice");
-      const skillClass=skill.toLowerCase().replace(/[^a-z]+/g,"-");
-      const score=progress.scores?.[lesson.id];
-      const scoreLabel=score?` · Mejor nota ${Number(score.bestPercent)||0}% · ${Number(score.attempts)||0} intentos`:"";
-      return `<article class="lesson-item ${completed?'is-done':''} ${isNext?'is-next':''}">
-        <div class="lesson-number">${completed?'✓':String(i+1).padStart(2,'0')}</div>
-        <div class="lesson-card-copy"><div class="lesson-card-meta"><span class="skill-chip skill-${skillClass}">${skill}</span><span>${lesson.duration||20} min</span></div><h4>${lesson.title}</h4><p>${completed?'Lección completada':isNext?'Siguiente lección recomendada':'Lista para empezar'}${scoreLabel}</p></div>
-        <button data-lesson="${i}" class="lesson-start-button">${completed?'Repasar':isNext?'Empezar':'Ver lección'} <span>→</span></button>
-      </article>`;
-    }).join("")}</div>`;
-  $("lesson-list").querySelectorAll("[data-lesson]").forEach(button=>button.addEventListener("click",()=>renderLesson(unit.lessons[Number(button.dataset.lesson)])));
+  const units = courseData[selectedLevel].units;
+  const allLessons = units.flatMap((unit, unitIndex) => unit.lessons.map((lesson, lessonIndex) => ({unit, unitIndex, lesson, lessonIndex})));
+  const stats = getCourseStats(selectedLevel);
+  const nextIndex = allLessons.findIndex(item => !progress.completed.includes(item.lesson.id));
+  $("lesson-list").innerHTML =
+    '<div class="journey-topline"><div><span class="section-kicker">TU CAMINO · ' + selectedLevel + '</span><h3>Un paso cada día</h3><p>Completa una lección para desbloquear la siguiente.</p></div><div class="journey-total"><strong>' + stats.done + ' / ' + stats.total + '</strong><small>pasos completados</small></div></div>' +
+    '<div class="journey-progress"><span style="width:' + stats.percent + '%"></span></div>' +
+    '<div class="duo-path">' + units.map((unit, unitIndex) => {
+      const unitDone = unit.lessons.filter(lesson => progress.completed.includes(lesson.id)).length;
+      const unitComplete = unitDone === unit.lessons.length;
+      return '<section class="duo-unit"><div class="duo-unit-heading"><span class="duo-unit-number">' + (unitComplete ? '✓' : String(unitIndex + 1).padStart(2,'0')) + '</span><div><small>UNIDAD ' + (unitIndex + 1) + '</small><h4>' + unit.title.replace(/^Unit\s*\d+\s*:\s*/i,'') + '</h4></div><span class="duo-unit-count">' + unitDone + '/' + unit.lessons.length + '</span></div><div class="duo-nodes">' +
+        unit.lessons.map((lesson, lessonIndex) => {
+          const globalIndex = allLessons.findIndex(item => item.lesson.id === lesson.id);
+          const done = progress.completed.includes(lesson.id);
+          const locked = !done && globalIndex > nextIndex;
+          const current = globalIndex === nextIndex;
+          const score = progress.scores?.[lesson.id];
+          const icon = done ? '✓' : lesson.type === 'listening' ? '♫' : lesson.type === 'reading' ? '▤' : lesson.type === 'vocabulary' ? 'Aa' : lesson.type === 'writing' ? '✎' : lesson.type === 'speaking' ? '◖' : '✦';
+          const state = done ? 'Completada' : current ? 'SIGUIENTE LECCIÓN' : 'Bloqueada';
+          const extra = score ? ' · Mejor nota ' + (Number(score.bestPercent)||0) + '%' : '';
+          return '<div class="duo-node-row ' + (current ? 'is-current ' : '') + (done ? 'is-complete ' : '') + (locked ? 'is-locked' : '') + '"><button class="duo-node" data-unit="' + unitIndex + '" data-lesson="' + lessonIndex + '" ' + (locked ? 'disabled' : '') + '>' + icon + '</button><button class="duo-node-label" data-unit="' + unitIndex + '" data-lesson="' + lessonIndex + '" ' + (locked ? 'disabled' : '') + '><strong>' + lesson.title + '</strong><small>' + state + ' · ' + (lesson.duration || 10) + ' min' + extra + '</small></button>' + (current ? '<span class="duo-start-tag">EMPEZAR</span>' : '') + '</div>';
+        }).join('') + '</div></section>';
+    }).join('') + '</div>';
+  $("lesson-list").querySelectorAll('[data-lesson]').forEach(button => button.addEventListener('click', () => {
+    if (button.disabled) return;
+    selectedUnit = Number(button.dataset.unit);
+    renderLesson(courseData[selectedLevel].units[selectedUnit].lessons[Number(button.dataset.lesson)]);
+  }));
 }
-
 function speak(text) {
   if (!('speechSynthesis' in window)) { alert("Tu navegador no admite reproducción de voz."); return; }
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=0.88;speechSynthesis.speak(u);
@@ -217,13 +219,13 @@ function renderPairs(pairs) {
 
 function renderLesson(lesson) {
   activeLesson=lesson;activityAnswers={};
-  const d=$("lesson-detail");d.classList.remove("hidden");
+  const d=$("lesson-detail");d.classList.remove("hidden"); $("lesson-list").classList.add("hidden"); $("course-view").classList.add("is-learning");
   const groups=[]; // { qs, transcriptId }
   const groupResults = {};
   let scoreCycleSaved = false;
   const previousScore = progress.scores?.[lesson.id];
   const addGroup=(qs,hasTranscript)=>{const g=groups.length;groups.push({qs,hasTranscript});return renderQuestionGroup(qs,g);};
-  let body=`<p class="eyebrow">${selectedLevel} · ${lesson.skill}</p><h3>${lesson.title}</h3><p>${lesson.intro||''}</p>`;
+  let body=`<button id="back-to-path" class="path-back">← VOLVER A MI CAMINO</button><div class="lesson-session-heading"><span class="lesson-session-kicker">${selectedLevel} · ${lesson.skill} · ${lesson.duration || 10} MIN</span><h3>${lesson.title}</h3><p>${lesson.intro||''}</p></div>`;
   if(previousScore) body+=`<div class="lesson-score-summary"><strong>Tu mejor resultado: ${Number(previousScore.bestPercent)||0}%</strong><span>${Number(previousScore.attempts)||0} intento(s) corregido(s)</span></div>`;
   if(lesson.rule) body+=`<div class="lesson-rule"><h4>Key language</h4><p>${lesson.rule}</p></div>`;
   if(lesson.examples) body+=`<h4>Examples</h4>${lesson.examples.map(x=>`<p><strong>${x[0]}:</strong> ${x[1]}</p>`).join('')}`;
@@ -263,6 +265,7 @@ function renderLesson(lesson) {
   body+=`<button id="complete-lesson" class="button primary">Mark activity as completed ✓</button><p id="activity-status" class="feedback"></p>`;
   d.innerHTML=body;
 
+  $("back-to-path")?.addEventListener("click",()=>{ $("lesson-detail").classList.add("hidden"); $("lesson-list").classList.remove("hidden"); $("course-view").classList.remove("is-learning"); window.scrollTo({top:0,behavior:"smooth"}); });
   $("play-activity-audio")?.addEventListener("click",()=>speak(lesson.audio));
   d.querySelectorAll("[data-play-track]").forEach(b=>b.addEventListener("click",()=>speakScript(lesson.tracks[Number(b.dataset.playTrack)].transcript)));
   d.querySelectorAll("[data-play-model]").forEach(b=>b.addEventListener("click",()=>speakScript(lesson.situations[Number(b.dataset.playModel)].modelAnswer)));
@@ -344,6 +347,6 @@ $("auth-form")?.addEventListener("submit",async e=>{e.preventDefault();if(!auth)
 try{
   const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
   $("auth-message").textContent="Comprobando tu sesión...";$("auth-dialog").showModal();
-  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog")?.open)$("auth-dialog").close();showView("academy-view");await loadProgress();}else{progress={completed:[],writing:{},scores:{},currentLevel:"B1"};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
+  onAuthStateChanged(auth,async user=>{const old=currentUser?.uid;currentUser=user;$("auth-button").textContent=user?"Salir":"Acceder";if(user){if($("auth-dialog")?.open)$("auth-dialog").close();await loadProgress();openLevel(progress.currentLevel || "B1");}else{progress={completed:[],writing:{},scores:{},currentLevel:"B1"};updateProgress();showView("welcome-view");showLoginDialog(old?"Has cerrado sesión. Identifícate para continuar.":"Inicia sesión para acceder a la academia.");}});
 }catch(e){console.error(e);showLoginDialog("No se pudo conectar con Firebase. Comprueba la configuración.");}
 updateProgress();
