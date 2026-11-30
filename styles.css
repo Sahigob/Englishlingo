@@ -899,3 +899,23 @@ body.lingo-app { background:var(--bg); color:var(--ink); font-family:'DM Sans',s
  .lingo-app .lesson-item .lesson-start-button { padding:8px 7px;font-size:8px; }
  .next-lesson-label { display:none; }
 }
+
+ 
+/* ENGLISHLINGO · ACTIVITY FEEDBACK AND MASTERY */
+.lesson-score-summary,.activity-progress {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 15px;margin:14px 0;border:1px solid #e3ece1;border-radius:12px;
+  background:#f6faf4;
+}
+.lesson-score-summary strong,.activity-progress strong {
+  color:#456e50;font:800 11px Manrope,sans-serif;
+}
+.lesson-score-summary span,.activity-progress span {
+  color:#829187;font-size:10px;line-height:1.55;text-align:right;
+}
+.activity-progress { align-items:flex-start;flex-direction:column;gap:5px;margin:18px 0 14px; }
+.activity-progress span { text-align:left; }
+@media(max-width:600px) {
+  .lesson-score-summary,.activity-progress { padding:11px 12px; }
+  .lesson-score-summary span { font-size:9px; }
+}
