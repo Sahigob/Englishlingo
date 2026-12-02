@@ -205,103 +205,91 @@ function renderPairs(pairs) {
 }
 
 function renderLesson(lesson) {
-  activeLesson=lesson;activityAnswers={};
-  const d=$("lesson-detail");d.classList.remove("hidden"); $("lesson-list").classList.add("hidden"); $("course-view").classList.add("is-learning");
-  const groups=[]; // { qs, transcriptId }
-  const groupResults = {};
-  let scoreCycleSaved = false;
-  const previousScore = progress.scores?.[lesson.id];
-  const addGroup=(qs,hasTranscript)=>{const g=groups.length;groups.push({qs,hasTranscript});return renderQuestionGroup(qs,g);};
-  let body=`<button id="back-to-path" class="path-back">← VOLVER A MI CAMINO</button><div class="lesson-session-heading"><span class="lesson-session-kicker">${selectedLevel} · ${lesson.skill} · ${lesson.duration || 10} MIN</span><h3>${lesson.title}</h3><p>${lesson.intro||''}</p></div>`;
-  if(previousScore) body+=`<div class="lesson-score-summary"><strong>Tu mejor resultado: ${Number(previousScore.bestPercent)||0}%</strong><span>${Number(previousScore.attempts)||0} intento(s) corregido(s)</span></div>`;
-  if(lesson.rule) body+=`<div class="lesson-rule"><h4>Key language</h4><p>${lesson.rule}</p></div>`;
-  if(lesson.examples) body+=`<h4>Examples</h4>${lesson.examples.map(x=>`<p><strong>${x[0]}:</strong> ${x[1]}</p>`).join('')}`;
-  if(lesson.vocab) body+=`<h4>Useful vocabulary</h4>${renderPairs(lesson.vocab)}`;
-  if(lesson.passage) body+=`<div class="reading-text"><h4>Read the text</h4><p>${lesson.passage}</p></div>`;
-  if(lesson.audio) body+=`<div class="listening-box"><h4>Listening</h4><p>Listen to the recording and answer the questions.</p><p class="exam-note">Voz sintética de tu navegador (no es una grabación humana).</p><button id="play-activity-audio" class="button outline">▶ Listen</button></div>`;
-  if(lesson.prompt) body+=`<div class="writing-task"><h4>Your task</h4><p>${lesson.prompt}</p>${lesson.wordCount?`<p><strong>Suggested length:</strong> ${lesson.wordCount}</p>`:''}<textarea id="activity-response" rows="8" placeholder="Write your answer here...">${escapeHtml(progress.writing[lesson.id]||'')}</textarea><button id="save-writing" class="button outline">Save my work</button></div>`;
-  if(lesson.checklist) body+=`<h4>Checklist</h4><ul>${lesson.checklist.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  activeLesson = lesson;
+  const d = $("lesson-detail");
+  d.classList.remove("hidden");
+  $("lesson-list").classList.add("hidden");
+  $("course-view").classList.add("is-learning");
 
-  // --- Contenido ampliado: varios textos, audios, tareas o situaciones dentro de una misma lección ---
-  if(lesson.texts) lesson.texts.forEach((t,k)=>{
-    body+=`<div class="reading-text"><h4>Text ${k+1}: ${t.title}</h4>${formatText(t.passage)}</div>`+addGroup(t.questions,false);
-  });
-  if(lesson.tracks) lesson.tracks.forEach((t,k)=>{
-    const g=groups.length;
-    body+=`<div class="listening-box"><h4>Audio ${k+1}: ${t.title}</h4><p class="exam-note">Voz sintética de tu navegador (no es una grabación humana). Puedes escucharlo las veces que quieras.</p><button class="button outline" data-play-track="${k}">▶ Listen</button></div>`
-      +addGroup(t.questions,true)
-      +`<div id="transcript-${g}" class="reading-text hidden"><h4>Transcript</h4>${formatText(t.transcript)}</div>`;
-  });
-  if(lesson.tasks){
-    body+=`<p class="exam-note">Estas tareas no reciben nota automática. Compara tu texto con el ejemplo y la rúbrica.</p>`;
-    lesson.tasks.forEach((t,k)=>{
-      body+=`<div class="writing-task"><h4>Task ${k+1}: ${t.title}</h4><p>${t.prompt}</p><p><strong>Suggested length:</strong> ${t.wordCount}</p>${t.tips?`<ul>${t.tips.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<textarea id="task-response-${k}" rows="9" placeholder="Write your answer here...">${escapeHtml(progress.writing[itemKey(lesson,k,'t')]||'')}</textarea><button class="button outline" data-save-task="${k}">Save my work</button><details><summary>Model answer</summary>${formatText(t.modelAnswer)}</details></div>`;
-    });
-    if(lesson.rubric) body+=`<details class="writing-task"><summary>Assessment rubric (B1)</summary>${renderPairs(lesson.rubric)}</details>`;
-  }
-  if(lesson.situations){
-    body+=`<p class="exam-note">La aplicación no evalúa la expresión oral. Prepara tus notas, habla en voz alta (puedes grabarte con el móvil) y compara con el ejemplo y los criterios.</p>`;
-    lesson.situations.forEach((s,k)=>{
-      body+=`<div class="writing-task"><h4>Situation ${k+1}: ${s.title}</h4><p>${s.prompt}</p><h4>Useful phrases</h4><ul>${s.usefulPhrases.map(x=>`<li>${x}</li>`).join('')}</ul><label for="speaking-notes-${k}">Notas para preparar tu intervención</label><textarea id="speaking-notes-${k}" rows="5" placeholder="Write your notes here...">${escapeHtml(progress.writing[itemKey(lesson,k,'s')]||'')}</textarea><button class="button outline" data-save-notes="${k}">Save my notes</button><details><summary>Model answer</summary>${formatText(s.modelAnswer)}<button class="button outline" data-play-model="${k}">🔊 Listen to the model (synthetic voice)</button></details></div>`;
-    });
-    if(lesson.criteria) body+=`<details class="writing-task"><summary>Assessment criteria (B1)</summary>${renderPairs(lesson.criteria)}</details>`;
+  const items = [];
+  if (lesson.questions?.length) lesson.questions.forEach(q => items.push({ q, context: lesson.passage || "", audio: lesson.audio || "" }));
+  (lesson.texts || []).forEach(t => (t.questions || []).forEach(q => items.push({ q, context: (t.title || "") + "\n\n" + (t.passage || ""), audio: "" })));
+  (lesson.tracks || []).forEach(t => (t.questions || []).forEach(q => items.push({ q, context: "", audio: t.transcript || "", audioTitle: t.title })));
+
+  let index = 0, correct = 0, answered = false;
+  const safe = value => escapeHtml(value ?? "");
+  const header = '<div class="duo-session-top"><button id="back-to-path" class="path-back">← Salir de la sesión</button><span>' + selectedLevel + ' · ' + safe(lesson.skill) + '</span></div><div class="duo-session-progress"><span id="duo-session-progress-bar"></span></div><div class="duo-session-meta"><span id="duo-session-counter"></span><span>' + (lesson.duration || 10) + ' min aprox.</span></div>';
+  const intro = '<div class="duo-session-intro"><span class="lesson-session-kicker">' + selectedLevel + ' · ' + safe(lesson.skill) + '</span><h2>' + safe(lesson.title) + '</h2><p>' + safe(lesson.intro || "Practica y aprende paso a paso.") + '</p>' + (lesson.rule ? '<div class="duo-session-rule"><strong>Recuerda</strong><p>' + safe(lesson.rule) + '</p></div>' : '') + '</div>';
+
+  if (!items.length) {
+    let extra = "";
+    if (lesson.vocab) extra += '<div class="duo-session-rule"><strong>Vocabulario útil</strong>' + renderPairs(lesson.vocab) + '</div>';
+    if (lesson.examples) extra += '<div class="duo-session-rule"><strong>Ejemplos</strong>' + lesson.examples.map(x => '<p><b>' + safe(x[0]) + ':</b> ' + safe(x[1]) + '</p>').join("") + '</div>';
+    if (lesson.prompt) extra += '<div class="writing-task"><h3>' + safe(lesson.prompt) + '</h3><p>' + safe(lesson.wordCount || "") + '</p><textarea id="duo-open-response" rows="8" placeholder="Escribe aquí tu respuesta...">' + safe(progress.writing[lesson.id] || "") + '</textarea><button id="duo-save-open" class="button outline">Guardar mi respuesta</button></div>';
+    if (lesson.tasks) extra += lesson.tasks.map((t,k) => '<div class="writing-task"><h3>' + safe(t.title) + '</h3><p>' + safe(t.prompt) + '</p><p>' + safe(t.wordCount || "") + '</p><textarea id="duo-task-' + k + '" rows="7" placeholder="Escribe aquí...">' + safe(progress.writing[itemKey(lesson,k,"t")] || "") + '</textarea><button class="button outline" data-duo-save-task="' + k + '">Guardar respuesta</button><details><summary>Ver ejemplo</summary>' + formatText(t.modelAnswer || "") + '</details></div>').join("");
+    if (lesson.situations) extra += lesson.situations.map((t,k) => '<div class="writing-task"><h3>' + safe(t.title) + '</h3><p>' + safe(t.prompt) + '</p><ul>' + (t.usefulPhrases || []).map(x => '<li>' + safe(x) + '</li>').join("") + '</ul><textarea id="duo-speaking-' + k + '" rows="6" placeholder="Prepara tus ideas...">' + safe(progress.writing[itemKey(lesson,k,"s")] || "") + '</textarea><button class="button outline" data-duo-save-speaking="' + k + '">Guardar mis notas</button><details><summary>Ver respuesta modelo</summary>' + formatText(t.modelAnswer || "") + '</details></div>').join("");
+    d.innerHTML = header + intro + extra + '<button id="duo-finish-open" class="button primary">Terminar actividad</button><p id="duo-open-status" class="feedback" aria-live="polite"></p>';
+    $("back-to-path")?.addEventListener("click", () => { d.classList.add("hidden"); $("lesson-list").classList.remove("hidden"); $("course-view").classList.remove("is-learning"); });
+    $("duo-save-open")?.addEventListener("click", async () => { progress.writing[lesson.id] = $("duo-open-response").value; if (await persistProgress()) $("duo-open-status").textContent = "Respuesta guardada en tu cuenta."; });
+    d.querySelectorAll("[data-duo-save-task]").forEach(b => b.addEventListener("click", async () => { const k=Number(b.dataset.duoSaveTask); progress.writing[itemKey(lesson,k,"t")]=$("duo-task-"+k).value; if(await persistProgress()) $("duo-open-status").textContent="Respuesta guardada."; }));
+    d.querySelectorAll("[data-duo-save-speaking]").forEach(b => b.addEventListener("click", async () => { const k=Number(b.dataset.duoSaveSpeaking); progress.writing[itemKey(lesson,k,"s")]=$("duo-speaking-"+k).value; if(await persistProgress()) $("duo-open-status").textContent="Notas guardadas."; }));
+    $("duo-finish-open")?.addEventListener("click", () => completeLesson(lesson.id));
+    return;
   }
 
-  if(lesson.questions?.length) body+=addGroup(lesson.questions,false);
-  if(groups.length) body+=`<div class="activity-progress" id="activity-progress"><strong>Práctica pendiente</strong><span>Corrige todos los bloques de preguntas. Necesitas al menos un 70% para completar esta lección.</span></div>`;
-  body+=`<button id="complete-lesson" class="button primary">Mark activity as completed ✓</button><p id="activity-status" class="feedback"></p>`;
-  d.innerHTML=body;
-
-  $("back-to-path")?.addEventListener("click",()=>{ $("lesson-detail").classList.add("hidden"); $("lesson-list").classList.remove("hidden"); $("course-view").classList.remove("is-learning"); window.scrollTo({top:0,behavior:"smooth"}); });
-  $("play-activity-audio")?.addEventListener("click",()=>speak(lesson.audio));
-  d.querySelectorAll("[data-play-track]").forEach(b=>b.addEventListener("click",()=>speakScript(lesson.tracks[Number(b.dataset.playTrack)].transcript)));
-  d.querySelectorAll("[data-play-model]").forEach(b=>b.addEventListener("click",()=>speakScript(lesson.situations[Number(b.dataset.playModel)].modelAnswer)));
-
-  d.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",async()=>{
-    const g=Number(b.dataset.check),qs=groups[g].qs;let score=0,unanswered=0;
-    qs.forEach((q,i)=>{
-      const selected=d.querySelector('input[name="g'+g+'-q'+i+'"]:checked');
-      const f=$("feedback-"+g+"-"+i);
-      if(!selected){unanswered++;f.textContent="Selecciona una respuesta antes de corregir.";f.style.color="#b27636";return;}
-      const ok=Number(selected.value)===q.answer;if(ok)score++;
-      f.textContent=ok?"Correcto. "+q.explanation:'Revisa: la respuesta correcta es "'+q.options[q.answer]+'". '+q.explanation;
-      f.style.color=ok?'#23856d':'#b34d4d';
-    });
-    if(unanswered){$("score-"+g).textContent="Te faltan "+unanswered+" respuesta(s). Completa el bloque para ver tu resultado.";return;}
-    groupResults[g]={score,total:qs.length};
-    scoreCycleSaved=false;
-    $("score-"+g).textContent="Puntuación: "+score+"/"+qs.length+" ("+Math.round(score/qs.length*100)+"%).";
-    if(groups[g].hasTranscript) $("transcript-"+g)?.classList.remove("hidden");
-    const checked=Object.keys(groupResults).length;
-    const totalQuestions=groups.reduce((sum,group)=>sum+group.qs.length,0);
-    const correctAnswers=Object.values(groupResults).reduce((sum,result)=>sum+result.score,0);
-    const answeredQuestions=Object.values(groupResults).reduce((sum,result)=>sum+result.total,0);
-    const percent=answeredQuestions?Math.round(correctAnswers/answeredQuestions*100):0;
-    $("activity-progress").innerHTML="<strong>"+checked+"/"+groups.length+" bloques corregidos · "+percent+"%</strong><span>"+(checked===groups.length?(percent>=70?"¡Buen trabajo! Ya puedes completar la lección.":"Necesitas al menos un 70%. Repite los bloques que quieras mejorar."):"Sigue con los demás bloques. Necesitas al menos un 70% en el conjunto.")+"</span>";
-    if(checked===groups.length&&!scoreCycleSaved){
-      const previous=progress.scores?.[lesson.id]||{};
-      progress.scores=progress.scores||{};
-      progress.scores[lesson.id]={lastPercent:percent,bestPercent:Math.max(Number(previous.bestPercent)||0,percent),attempts:(Number(previous.attempts)||0)+1};
-      scoreCycleSaved=true;
-      if(await persistProgress()) $("activity-status").textContent="Resultado guardado en tu cuenta.";
-    }
-  }));
-
-  $("save-writing")?.addEventListener("click",async()=>{progress.writing[lesson.id]=$("activity-response").value;if(await persistProgress())$("activity-status").textContent="Your work has been saved to your Firebase account.";});
-  d.querySelectorAll("[data-save-task]").forEach(b=>b.addEventListener("click",async()=>{const k=Number(b.dataset.saveTask);progress.writing[itemKey(lesson,k,'t')]=$(`task-response-${k}`).value;if(await persistProgress())$("activity-status").textContent=`Task ${k+1} has been saved to your Firebase account.`;}));
-  d.querySelectorAll("[data-save-notes]").forEach(b=>b.addEventListener("click",async()=>{const k=Number(b.dataset.saveNotes);progress.writing[itemKey(lesson,k,'s')]=$(`speaking-notes-${k}`).value;if(await persistProgress())$("activity-status").textContent=`Notes for situation ${k+1} have been saved to your Firebase account.`;}));
-  $("complete-lesson")?.addEventListener("click",()=>{
-    if(groups.length){
-      const checked=groups.every((_,i)=>Object.prototype.hasOwnProperty.call(groupResults,i));
-      if(!checked){$("activity-status").textContent="Antes de completar la lección, corrige todos los bloques de preguntas.";return;}
-      const total=Object.values(groupResults).reduce((sum,result)=>sum+result.total,0);
-      const correct=Object.values(groupResults).reduce((sum,result)=>sum+result.score,0);
-      const percent=total?Math.round(correct/total*100):0;
-      if(percent<70){$("activity-status").textContent="Has conseguido un "+percent+"%. Necesitas al menos un 70% para marcar esta lección como completada. Puedes repetir los ejercicios e intentarlo de nuevo.";return;}
-    }
-    completeLesson(lesson.id);
+  d.innerHTML = header + intro + '<section id="duo-question-card" class="duo-question-card" aria-live="polite"></section>';
+  $("back-to-path")?.addEventListener("click", () => {
+    if (!confirm("¿Quieres salir de la sesión?")) return;
+    d.classList.add("hidden"); $("lesson-list").classList.remove("hidden"); $("course-view").classList.remove("is-learning");
   });
-  d.scrollIntoView({behavior:"smooth",block:"start"});
+
+  function showQuestion() {
+    answered = false;
+    const item = items[index], q = item.q;
+    $("duo-session-progress-bar").style.width = Math.round(index / items.length * 100) + "%";
+    $("duo-session-counter").textContent = "PREGUNTA " + (index + 1) + " DE " + items.length;
+    const context = item.context ? '<div class="duo-question-context">' + safe(item.context) + '</div>' : "";
+    const listen = item.audio ? '<button id="duo-listen" class="button outline">▶ Escuchar ' + safe(item.audioTitle || "el audio") + '</button>' : "";
+    const options = (q.options || []).map((option,k) => '<button class="duo-answer" data-answer="' + k + '"><span class="duo-answer-letter">' + String.fromCharCode(65+k) + '</span><span>' + safe(option) + '</span></button>').join("");
+    $("duo-question-card").innerHTML = context + listen + '<p class="duo-question-type">' + safe(lesson.skill || "PRACTICE") + '</p><h2>' + safe(q.q) + '</h2><div class="duo-answer-list">' + options + '</div><div id="duo-feedback" class="duo-feedback hidden" aria-live="polite"></div><button id="duo-continue" class="button primary hidden">' + (index === items.length - 1 ? "Ver resultado" : "Continuar") + ' →</button>';
+    $("duo-listen")?.addEventListener("click", () => speakScript(item.audio));
+    $("duo-question-card").querySelectorAll("[data-answer]").forEach(button => button.addEventListener("click", () => {
+      if (answered) return;
+      answered = true;
+      const chosen = Number(button.dataset.answer), isCorrect = chosen === Number(q.answer);
+      if (isCorrect) correct++;
+      $("duo-question-card").querySelectorAll("[data-answer]").forEach((b,k) => {
+        b.disabled = true;
+        if (k === Number(q.answer)) b.classList.add("is-correct");
+        else if (k === chosen) b.classList.add("is-wrong");
+      });
+      const feedback = $("duo-feedback");
+      feedback.classList.remove("hidden");
+      feedback.classList.add(isCorrect ? "feedback-correct" : "feedback-wrong");
+      feedback.innerHTML = '<strong>' + (isCorrect ? "¡Muy bien!" : "No pasa nada, seguimos aprendiendo.") + '</strong><p>' + safe(isCorrect ? (q.explanation || "Respuesta correcta.") : 'La respuesta correcta es: ' + (q.options?.[q.answer] || "") + '. ' + (q.explanation || "")) + '</p>';
+      $("duo-continue").classList.remove("hidden");
+    }));
+    $("duo-continue")?.addEventListener("click", async () => {
+      index++;
+      if (index < items.length) showQuestion();
+      else await finishSession();
+    });
+  }
+
+  async function finishSession() {
+    const percent = Math.round(correct / items.length * 100);
+    const previous = progress.scores?.[lesson.id] || {};
+    progress.scores = progress.scores || {};
+    progress.scores[lesson.id] = { lastPercent: percent, bestPercent: Math.max(Number(previous.bestPercent) || 0, percent), attempts: (Number(previous.attempts) || 0) + 1, lastCorrect: correct, lastTotal: items.length };
+    const saved = await persistProgress();
+    $("duo-session-progress-bar").style.width = "100%";
+    $("duo-session-counter").textContent = "SESIÓN TERMINADA";
+    $("duo-question-card").innerHTML = '<div class="duo-session-result"><div class="duo-result-icon">' + (percent >= 70 ? "★" : "↻") + '</div><p class="lesson-session-kicker">FIN DE LA SESIÓN</p><h2>' + (percent >= 70 ? "¡Buen trabajo!" : "¡Sigue practicando!") + '</h2><strong class="duo-result-score">' + percent + '%</strong><p>Has acertado ' + correct + ' de ' + items.length + ' preguntas.</p><p>' + (percent >= 70 ? "Has alcanzado el 70%. Lección completada." : "Necesitas un 70% para completar esta lección. Puedes repetirla para mejorar.") + '</p><p class="exam-note">' + (saved ? "Resultado guardado en tu cuenta." : "No se pudo guardar el resultado. Comprueba tu conexión e inténtalo de nuevo.") + '</p><div class="duo-result-actions"><button id="duo-repeat" class="button outline">Repetir sesión</button>' + (percent >= 70 ? '<button id="duo-done" class="button primary">Continuar mi camino →</button>' : '') + '</div></div>';
+    $("duo-repeat")?.addEventListener("click", () => renderLesson(lesson));
+    $("duo-done")?.addEventListener("click", () => completeLesson(lesson.id));
+  }
+  showQuestion();
+  d.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
