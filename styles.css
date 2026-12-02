@@ -1071,3 +1071,50 @@ body.lingo-app { background:var(--bg); color:var(--ink); font-family:'DM Sans',s
   .journey-topline p { font-size:11px; }
   .duo-unit-heading { padding:11px; }
 }
+
+
+/* Sesión de aprendizaje secuencial */
+.duo-session-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em}
+.duo-session-top .path-back{margin:0}
+.duo-session-progress{height:9px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0}
+.duo-session-progress span{display:block;width:0;height:100%;background:#58b77a;border-radius:20px;transition:width .25s ease}
+.duo-session-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em;margin-bottom:24px}
+.duo-session-intro{max-width:760px;margin:0 auto 24px;text-align:center}
+.duo-session-intro h2{font-size:clamp(24px,4vw,34px);color:var(--navy);margin:8px 0}
+.duo-session-intro>p{color:var(--muted);line-height:1.6;font-size:13px}
+.duo-session-rule{margin:18px auto;padding:16px 18px;max-width:760px;text-align:left;background:#f0f5ff;border:1px solid #dfe8fb;border-radius:14px;font-size:13px;line-height:1.65}
+.duo-session-rule p{margin:6px 0}
+.duo-question-card{max-width:760px;min-height:320px;margin:0 auto;padding:clamp(20px,4vw,36px);background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 35px #14243b0b}
+.duo-question-card>h2{font-size:clamp(21px,3vw,29px);line-height:1.35;color:var(--navy);margin:12px 0 24px}
+.duo-question-type{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--blue);text-transform:uppercase}
+.duo-question-context{white-space:pre-line;padding:16px 18px;margin-bottom:20px;border-radius:12px;background:#f7f9fc;color:#43536a;font-size:13px;line-height:1.8}
+.duo-answer-list{display:grid;gap:11px}
+.duo-answer{width:100%;display:flex;align-items:center;gap:13px;padding:14px 16px;text-align:left;background:#fff;border:2px solid #e4eaf2;border-radius:13px;color:var(--ink);font-size:14px;line-height:1.5;transition:border-color .15s,background .15s}
+.duo-answer:hover:not(:disabled){border-color:#9bb0ec;background:#f8faff}
+.duo-answer:disabled{cursor:default;opacity:1}
+.duo-answer-letter{flex:0 0 29px;width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#f0f3f8;color:#52627a;font-weight:800;font-size:12px}
+.duo-answer.is-correct{border-color:#55ae7b;background:#effaf3;color:#176b3e}
+.duo-answer.is-correct .duo-answer-letter{background:#d6f1df;color:#176b3e}
+.duo-answer.is-wrong{border-color:#d97878;background:#fff3f2;color:#a33b3b}
+.duo-answer.is-wrong .duo-answer-letter{background:#f9dddd;color:#a33b3b}
+.duo-feedback{margin:18px 0 12px;padding:15px 17px;border-radius:12px;font-size:13px;line-height:1.6}
+.duo-feedback p{margin:5px 0 0}
+.duo-feedback.feedback-correct{background:#eaf8ef;color:#176b3e}
+.duo-feedback.feedback-wrong{background:#fff1ef;color:#963b34}
+.duo-question-card>#duo-continue{width:100%;margin-top:14px;padding:16px}
+.duo-session-result{text-align:center;padding:20px 0}
+.duo-result-icon{width:68px;height:68px;display:grid;place-items:center;margin:0 auto 15px;border-radius:50%;background:#edf4ff;color:var(--blue);font-size:34px}
+.duo-session-result h2{font-size:30px;color:var(--navy);margin:8px 0}
+.duo-result-score{display:block;font-size:58px;line-height:1.2;color:var(--blue);font-family:Manrope,sans-serif}
+.duo-session-result>p{color:var(--muted);font-size:13px;line-height:1.6}
+.duo-result-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px}
+.duo-session-result .button{min-width:170px}
+#duo-listen{margin:0 0 18px}
+@media(max-width:600px){
+ .duo-session-top{align-items:flex-start}
+ .duo-session-meta{margin-bottom:16px}
+ .duo-question-card{padding:18px 15px;border-radius:16px;min-height:0}
+ .duo-answer{padding:12px;font-size:13px}
+ .duo-session-intro{margin-bottom:17px}
+ .duo-session-result h2{font-size:25px}
+}
