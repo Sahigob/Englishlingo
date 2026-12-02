@@ -219,7 +219,8 @@ function renderLesson(lesson) {
   let index = 0, correct = 0, answered = false;
   const safe = value => escapeHtml(value ?? "");
   const header = '<div class="duo-session-top"><button id="back-to-path" class="path-back">← Salir de la sesión</button><span>' + selectedLevel + ' · ' + safe(lesson.skill) + '</span></div><div class="duo-session-progress"><span id="duo-session-progress-bar"></span></div><div class="duo-session-meta"><span id="duo-session-counter"></span><span>' + (lesson.duration || 10) + ' min aprox.</span></div>';
-  const intro = '<div class="duo-session-intro"><span class="lesson-session-kicker">' + selectedLevel + ' · ' + safe(lesson.skill) + '</span><h2>' + safe(lesson.title) + '</h2><p>' + safe(lesson.intro || "Practica y aprende paso a paso.") + '</p>' + (lesson.rule ? '<div class="duo-session-rule"><strong>Recuerda</strong><p>' + safe(lesson.rule) + '</p></div>' : '') + '</div>';
+  const theory = (lesson.rule ? '<div class="duo-session-rule"><strong>Recuerda</strong><p>' + safe(lesson.rule) + '</p></div>' : '') + (lesson.examples ? '<div class="duo-session-rule"><strong>Ejemplos</strong>' + lesson.examples.map(x => '<p><b>' + safe(x[0]) + ':</b> ' + safe(x[1]) + '</p>').join("") + '</div>' : '') + (lesson.vocab ? '<div class="duo-session-rule"><strong>Vocabulario útil</strong>' + renderPairs(lesson.vocab) + '</div>' : '');
+  const intro = '<div class="duo-session-intro"><span class="lesson-session-kicker">' + selectedLevel + ' · ' + safe(lesson.skill) + '</span><h2>' + safe(lesson.title) + '</h2><p>' + safe(lesson.intro || "Practica y aprende paso a paso.") + '</p></div>' + theory;
 
   if (!items.length) {
     let extra = "";
